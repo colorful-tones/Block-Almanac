@@ -234,4 +234,16 @@ try {
 	remove_filter( 'block_almanac_specimen_providers', $provider_filter );
 	unregister_block_type( $provider_name );
 }
+// Exercise installed ACF generations when available, without depending on fixture names or changing registrations.
+if ( function_exists( 'acf_get_block_types' ) ) {
+	$checked_versions = array();
+	foreach ( acf_get_block_types() as $acf_name => $acf_definition ) {
+		$acf_version = (int) ( $acf_definition['acf_block_version'] ?? 0 );
+		if ( isset( $checked_versions[ $acf_version ] ) || ! empty( $acf_definition['use_post_meta'] ) || ! WP_Block_Type_Registry::get_instance()->is_registered( $acf_name ) ) {
+			continue;
+		}
+		$check( ( 3 === $acf_version ) === \BlockAlmanac\provider_available( $acf_name, array( 'type' => 'acf' ), array( 'phase' => 'render' ) ), 'ACF block version ' . $acf_version . ' follows the v3-only adapter policy' );
+		$checked_versions[ $acf_version ] = true;
+	}
+}
 echo "Passed {$assertions} integration assertions.\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI summary, not browser output.

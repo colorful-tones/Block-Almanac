@@ -79,7 +79,7 @@ function provider_available( $name, $provider, $context ) {
 	if ( 'native' === $provider['type'] ) {
 		return ! $acf;
 	}
-	if ( ! $acf || ! in_array( (int) ( $acf['acf_block_version'] ?? 0 ), array( 2, 3 ), true ) || ! empty( $acf['use_post_meta'] ) ) {
+	if ( ! $acf || 3 !== (int) ( $acf['acf_block_version'] ?? 0 ) || ! empty( $acf['use_post_meta'] ) ) {
 		return false;
 	}
 	// ACF post-type restrictions are authoring policy, not anonymous-viewer policy.

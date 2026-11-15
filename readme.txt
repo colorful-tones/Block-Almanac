@@ -25,7 +25,7 @@ The catalog uses native frontend block rendering, an explicit safe core-block su
 
 = Does it support every installed block? =
 
-No. The editor inventories registrations and explains exclusions. It renders a safe core-block subset plus explicitly approved native/inline-data ACF providers. Provider approval never overrides supported block-governance policies. Arbitrary third-party callbacks and ACF post-meta specimens remain excluded; see README.md for integration contracts and limits.
+No. The editor inventories registrations and explains exclusions. It renders a safe core-block subset plus explicitly approved static/dynamic native providers and inline-data ACF Blocks v3 providers. ACF v2/other block generations are unavailable even with provider approval; ACF's block version is independent of WordPress apiVersion. Provider approval never overrides supported block-governance policies. Arbitrary third-party callbacks and ACF post-meta specimens remain excluded; see README.md for contracts and limits.
 
 = Does refresh immediately change a published page? =
 
@@ -33,7 +33,7 @@ No. Review and apply the refresh in the editor, then save/update the page.
 
 = What has been tested? =
 
-Local Noma theme on WordPress 7.2-beta5 / PHP 8.5, plus a narrow native badge/ACF testimonial provider proof with Ollie on WordPress 7.1.4 / PHP 8.5.12. Broader WordPress, older-runtime and third-party compatibility remain unverified. Not ready for directory submission.
+Local Noma theme on WordPress 7.2-beta5 / PHP 8.5, plus native dynamic badge/ACF v3 testimonial proof with Ollie and a custom static-card proof with Makani on WordPress 7.1.4 / PHP 8.5.12. Broader WordPress, older-runtime and third-party compatibility remain unverified. Not ready for directory submission.
 
 == Changelog ==
 
@@ -42,6 +42,7 @@ Local Noma theme on WordPress 7.2-beta5 / PHP 8.5, plus a narrow native badge/AC
 * Honor contextual block governance and explicit global exclusions without dropping children merely hidden from standalone insertion.
 * Recheck availability and sample data before applying a reviewed proposal.
 * Document provider integration, tested scope and compatibility limits.
+* Restrict ACF adapter admission to Blocks v3 and verify a custom native static-card specimen through the shared provider pipeline.
 
 = 0.1.0 =
 * Initial local MVP: managed showcase, reviewable refresh, native specimens, token cards and coverage reporting.
