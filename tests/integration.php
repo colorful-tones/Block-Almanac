@@ -90,4 +90,38 @@ $check( ! str_contains( $render( str_repeat( $markup, 65 ) ), 'ba-specimen' ), '
 $serialized_paragraphs = implode( "\n\n", array_fill( 0, 64, $markup ) );
 $check( str_contains( $render( $serialized_paragraphs ), 'Almanac integration specimen' ), 'Serializer whitespace does not consume the 64-block budget' );
 $check( ! str_contains( $render( $serialized_paragraphs . "\n\n" . $markup ), 'ba-specimen' ), 'Serializer-separated 65-block fixtures remain rejected' );
+// One request-local provider exercises the admission boundary, not a second fixture library.
+$provider_calls = 0;
+$provider_name = 'almanac-test/provider';
+register_block_type( $provider_name, array(
+	'attributes' => array( 'message' => array( 'type' => 'string', 'enum' => array( 'Approved provider' ) ) ),
+	'render_callback' => static function ( $attrs ) use ( &$provider_calls ) { ++$provider_calls; return '<p>' . esc_html( $attrs['message'] ) . '</p>'; },
+) );
+$provider_content = '<!-- wp:almanac-test/provider {"message":"Approved provider"} /-->';
+$provider_filter = static function ( $providers ) use ( $provider_name ) {
+	$providers[ $provider_name ] = array( 'type' => 'native', 'attributes' => array( 'message' => 'Approved provider' ), 'validate_attributes' => static fn( $attrs ) => 'Approved provider' === ( $attrs['message'] ?? null ) );
+	return $providers;
+};
+$deny_provider = static fn( $enabled, $name ) => 'almanac-test/provider' === $name ? false : $enabled;
+try {
+	$render( $provider_content );
+	$check( 0 === $provider_calls, 'Registered custom blocks require explicit provider approval' );
+	add_filter( 'block_almanac_specimen_providers', $provider_filter );
+	$check( str_contains( $render( $provider_content ), 'Approved provider' ) && 1 === $provider_calls, 'Approved native provider renders through WordPress' );
+	$provider_calls = 0;
+	$render( str_replace( 'Approved provider', 'Invalid provider', $provider_content ) );
+	$check( 0 === $provider_calls, 'Invalid provider attributes fail before callbacks' );
+	add_filter( 'block_almanac_block_enabled', $deny_provider, 10, 2 );
+	$check( ! str_contains( $render( '<!-- wp:group --><div class="wp-block-group">' . $markup . $provider_content . '</div><!-- /wp:group -->' ), 'ba-specimen' ) && 0 === $provider_calls, 'Developer exclusions reject an entire nested fixture before rendering' );
+	$settings = \BlockAlmanac\provider_editor_settings( array(), new WP_Block_Editor_Context() );
+	$check( in_array( $provider_name, $settings['blockAlmanac']['disabled'], true ), 'Developer exclusions are exposed to the editor policy' );
+	remove_filter( 'block_almanac_block_enabled', $deny_provider, 10 );
+	remove_filter( 'block_almanac_specimen_providers', $provider_filter );
+	$render( $provider_content );
+	$check( 0 === $provider_calls, 'Provider withdrawal rejects saved specimens without executing callbacks' );
+} finally {
+	remove_filter( 'block_almanac_block_enabled', $deny_provider, 10 );
+	remove_filter( 'block_almanac_specimen_providers', $provider_filter );
+	unregister_block_type( $provider_name );
+}
 echo "Passed {$assertions} integration assertions.\n";

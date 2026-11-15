@@ -184,6 +184,41 @@ test( 'coverage search filters the saved inventory without editing it', () => {
 	expect( setAttributes ).not.toHaveBeenCalled();
 } );
 
+test( 'availability changes before Apply require a fresh review without editing content', () => {
+	let current = {
+		specimens: [ { id: 'custom/card:default', title: 'Card' } ],
+		coverage: [],
+	};
+	window.BlockAlmanacEditor = { generate: () => current };
+	window.BlockAlmanacDiscovery = {
+		diff: () => ( {
+			added: [ 'custom/card:default' ],
+			removed: [],
+			changed: [],
+		} ),
+	};
+	const setAttributes = vi.fn();
+	render(
+		<Edit
+			attributes={ attributes }
+			setAttributes={ setAttributes }
+			clientId="catalog"
+		/>
+	);
+	fireEvent.click(
+		screen.getByText( 'Generate showcase', { selector: 'button' } )
+	);
+	current = { specimens: [], coverage: [] };
+	fireEvent.click( screen.getByRole( 'button', { name: 'Apply showcase' } ) );
+	expect( screen.queryByRole( 'dialog' ) ).toBeNull();
+	expect(
+		screen.getByText( /Block availability or specimen data changed/, {
+			selector: '.components-notice__content',
+		} )
+	).toBeTruthy();
+	expect( setAttributes ).not.toHaveBeenCalled();
+} );
+
 test( 'generation errors preserve the saved snapshot and never offer Apply', () => {
 	window.BlockAlmanacEditor = {
 		generate: () => {

@@ -4,17 +4,26 @@
 	else root.BlockAlmanacDiscovery = factory();
 })(typeof window === 'undefined' ? globalThis : window, function () {
 	'use strict';
+	function eligibility(type, policy, nested = false, ancestors = []) {
+		if (!type) return 'unregistered';
+		if (type.name === 'block-almanac/catalog') return 'excluded';
+		if (policy.registered && !policy.registered.includes(type.name)) return 'unregistered';
+		if ((policy.disabled || []).includes(type.name)) return 'governed-out';
+		const hardAllowed = Object.hasOwn(policy, 'hardAllowed') ? policy.hardAllowed : policy.allowed;
+		if (hardAllowed === false || (Array.isArray(hardAllowed) && !hardAllowed.includes(type.name))) return 'disallowed';
+		// Inserter visibility is not deactivation: required children remain composable.
+		if (!nested && (policy.hidden.includes(type.name) || type.supports?.inserter === false)) return 'hidden';
+		if (!nested && (policy.allowed === false || (Array.isArray(policy.allowed) && !policy.allowed.includes(type.name)))) return 'disallowed';
+		if (!nested && (type.parent?.length || type.ancestor?.length)) return 'needs-context';
+		if (nested && !policy.safe.includes(type.name) && type.parent?.length && !type.parent.includes(ancestors.at(-1))) return 'needs-context';
+		if (nested && !policy.safe.includes(type.name) && type.ancestor?.length && !type.ancestor.some((name) => ancestors.includes(name))) return 'needs-context';
+		if ((policy.unavailable || []).includes(type.name)) return 'provider-unavailable';
+		if (!policy.safe.includes(type.name) && !Object.hasOwn(policy.providers || {}, type.name)) return 'unsupported';
+		if (!nested && !policy.insertable(type.name)) return 'unavailable-here';
+		return 'candidate';
+	}
 	function classify(types, policy) {
-		return types.map(function (type) {
-			let status = 'candidate';
-			if (type.name === 'block-almanac/catalog') status = 'excluded';
-			else if (policy.allowed === false || (Array.isArray(policy.allowed) && !policy.allowed.includes(type.name))) status = 'disallowed';
-			else if (policy.hidden.includes(type.name) || type.supports?.inserter === false) status = 'hidden';
-			else if (type.parent?.length || type.ancestor?.length) status = 'needs-context';
-			else if (!policy.safe.includes(type.name)) status = 'unsupported';
-			else if (!policy.insertable(type.name)) status = 'unavailable-here';
-			return { name: type.name, title: typeof type.title === 'string' ? type.title : type.name, category: type.category || 'other', status: status };
-		});
+		return types.map((type) => ({ name: type.name, title: typeof type.title === 'string' ? type.title : type.name, category: type.category || 'other', status: eligibility(type, policy) }));
 	}
 	function diff(saved, next) {
 		const before = new Map(saved.map((item) => [item.id, item]));
@@ -32,5 +41,5 @@
 		}
 		return visit(tree, 0);
 	}
-	return { classify: classify, diff: diff, withinLimits: withinLimits };
+	return { classify: classify, eligibility: eligibility, diff: diff, withinLimits: withinLimits };
 });

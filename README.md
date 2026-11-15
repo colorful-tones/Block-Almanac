@@ -18,16 +18,48 @@ Generation never publishes automatically. Applying a refresh changes the editor 
 ## MVP coverage
 
 - Discovers the current page editor's JavaScript block registrations.
-- Respects `allowedBlockTypes`, normal insertion checks, and the editor's `core/hiddenBlockTypes` preference during generation.
+- Respects contextual PHP allowlists, effective `allowedBlockTypes`, destination insertion checks, registration/unregistration, inserter support and the editor's `core/hiddenBlockTypes` preference during generation.
 - Generates core examples through public block factory/serialization APIs, with complete fallback specimens for headings, paragraph, Buttons and accordion.
 - Adds registered block styles and up to eight safe inserter variations per block. Block styles, block variations and whole-theme style variations are distinct; whole-theme switching is not implemented.
 - Keeps required child blocks inside parent fixtures, even if they are not independently insertable.
 - Shows coverage/exclusion reasons rather than claiming universal previews.
 - Displays colors, gradients, font families/sizes, spacing and shadows via the theme's CSS variables, plus layout/custom settings. Disabled core defaults are omitted from the primary token inventory.
 
-For safety, the renderer accepts an explicit core-block subset. Queries, post content, forms, embeds, synced blocks, arbitrary HTML and third-party callbacks are not executed. Cover specimens are image-only: embed/video and featured-image behavior is rejected before callbacks, and the generator replaces media with the bundled local sample. Missing or unsupported nested registrations cause the whole affected specimen to be omitted. Hidden/allowed editor settings are authoring policies, not frontend authorization; third-party custom hiding mechanisms may need integrations.
+For safety, the renderer accepts an explicit core-block subset plus explicitly approved developer providers. Unapproved third-party callbacks, queries, post content, forms, embeds, synced blocks and arbitrary HTML are not executed. Cover specimens are image-only: embed/video and featured-image behavior is rejected before callbacks, and the generator replaces media with the bundled local sample. Missing, excluded or unsupported nested registrations cause the whole affected specimen to be omitted before any block rendering. Hidden/allowed editor settings are authoring policies, not frontend authorization; third-party custom hiding mechanisms may need integrations.
 
 The front end uses normal WordPress block rendering and assets—no public editor application or custom REST renderer. Static saved HTML and attributes are sanitized before rendering; bindings/references are removed. Fixtures are bounded to 120 specimens, 30KB per specimen, 1MB per render, 64 nodes per specimen and depth 12.
+
+## Developer providers and block governance
+
+Custom blocks remain unsupported until trusted PHP configuration approves them. Add providers from your own plugin or MU-plugin through `block_almanac_specimen_providers( $providers, $context )`, keyed by the exact registered block name:
+
+```php
+add_filter( 'block_almanac_specimen_providers', static function ( $providers, $context ) {
+	$providers['my-plugin/badge'] = array(
+		'type' => 'native', // 'native' or 'acf'.
+		'attributes' => array( 'label' => 'Design system specimen' ),
+		'validate_attributes' => static function ( $attributes, $context ) {
+			return isset( $attributes['label'] ) && is_string( $attributes['label'] )
+				&& strlen( $attributes['label'] ) <= 200;
+		},
+	);
+	return $providers;
+}, 10, 2 );
+```
+
+The name and attributes must match your own server/client registration; this example does not register a block. `validate_attributes` is mandatory and must return exactly `true`. Almanac first checks the registered attribute schemas, then the validator's domain rules; malformed data, unknown attributes, validator exceptions and withdrawn providers fail closed. Validators must be side-effect-free. Approval is a trust decision, **not a sandbox**: audit the block's callback and what site data it can read.
+
+Optional `attributes` overrides the sample. Omit it to use the registered JavaScript example; absent/unusable examples report `needs-fixture` rather than inventing content. Only bounded data descriptors enter the editor—never PHP callables or executable provider definitions. Bindings/references are removed. Every descendant still requires registration, core/provider admission and applicable hard policy; being registered or having an example never grants approval. Core examples retain their existing composition behavior rather than treating standalone placement metadata as frontend authorization.
+
+For ACF, use `type => 'acf'`. Availability is detected through ACF's actual registration and lifecycle, not an `acf/` name prefix. The initial adapter accepts inline block data for ACF block versions 2/3, respects ACF post-type authoring restrictions, and excludes `usePostMeta`. It does not fill ACF fields automatically, persist fields/meta, borrow other posts, invoke templates directly or force admin preview mode. ACF remains optional. The first verified providers are a dynamic native badge and an inline-data ACF testimonial; complex ACF compositions, post-meta/context-dependent specimens and broader static-block compatibility are not established.
+
+### Policy precedence and limits
+
+- **Roots:** current PHP and JS registrations, contextual developer allowlist, user-hidden preferences, `supports.inserter`, and `canInsertBlockType` for the actual destination all apply. Provider approval never overrides them.
+- **Descendants:** standalone visibility/preferences do not disqualify required children. A separately preserved pre-preference PHP allowlist, registration and explicit global exclusions still apply throughout the tree. An explicit empty allowlist means none—not all. Do not re-add hidden names to an effective allowlist to guess developer intent.
+- **Global Almanac exclusions:** `block_almanac_block_enabled( $enabled, $block_name, $context )` can bridge proprietary governance. Return `false` to exclude core or custom blocks, including descendants and already-saved specimens. The context contains `phase` (`editor` or `render`), `post_id` and `post_type` (possibly unknown); editor evaluation also includes `editor_context`. Scope to `editor` if the rule is authoring-only. Normal editor allowlists/preferences are **not** automatically frontend per-viewer authorization.
+- **Freshness:** Apply regenerates and compares the proposal before changing attributes; changed availability/sample data requires another review. PHP registration/settings changes require reloading the editor, as with WordPress itself. JS-only unregistration is checked during generation/Apply, but cannot be inferred by an independent PHP frontend registry.
+- **Limits:** custom inserters, asynchronous rules and proprietary/client-only descendant policies have no universal discovery API. Reuse the explicit Almanac policy filter where needed. Unregistration/provider withdrawal or global exclusions omit saved specimens at render time; newly available blocks still require Generate → Review → Apply → ordinary Save/Update.
 
 ## Development
 
@@ -42,6 +74,7 @@ pnpm lint:js
 pnpm lint:css
 php -l block-almanac.php
 php -l includes/tokens.php
+php -l includes/providers.php
 wp eval-file tests/integration.php
 ```
 
@@ -59,6 +92,8 @@ Keep real-browser verification lightweight: `tests/editor-workflow.js` is an opt
 
 Initial execution: local Noma theme 2.0.0 on WordPress 7.2-beta5 / PHP 8.5. Verified discovery, style/variation generation, allowed/hidden policy, private/public saved-snapshot lifecycle, native fonts/button styling, accordion interaction, and 1280px/375px rendering. Broader WordPress/PHP/browser compatibility is not established. Minimum-version headers are implementation targets, not a tested support matrix.
 
-Specimens are intentionally in theme context, not CSS-isolated. Wide/non-wrapping examples can scroll within their preview. Editor examples are not always usable frontend examples: core's accordion example lacks panels, which is why this plugin supplies a complete fallback. Newly installed blocks do not silently join an already-published snapshot. No automatic background reconciliation, per-specimen editing, screenshot testing, ACF provider or Pro licensing exists yet.
+The initial provider slice was also exercised on WordPress 7.1.4 / PHP 8.5.12 with Ollie and ACF PRO: native dynamic badge and inline-data ACF testimonial generation/review/save, native frontend HTML/CSS equivalence at desktop/mobile, governance exclusions and provider withdrawal. Native provider integration also passes with ACF absent. This is a narrow compatibility proof, not general third-party/ACF coverage.
+
+Specimens are intentionally in theme context, not CSS-isolated. Wide/non-wrapping examples can scroll within their preview. Editor examples are not always usable frontend examples: core's accordion example lacks panels, which is why this plugin supplies a complete fallback. Newly installed blocks do not silently join an already-published snapshot. No automatic background reconciliation, per-specimen editing, screenshot testing or Pro licensing exists yet.
 
 All code is GPL-2.0-or-later. Local planning/research belongs in the ignored `.ai/` directory and is not part of the distributable plugin.

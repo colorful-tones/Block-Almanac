@@ -4,18 +4,20 @@
 	const blocks = wp.blocks;
 	const config = BlockAlmanacConfig;
 
-	function normalize(block, depth, count) {
-		if (depth > 12 || ++count.value > 64 || !config.safe.includes(block.name) || !blocks.getBlockType(block.name)) throw new Error('Unsupported nested block or fixture limit');
+	function normalize(block, depth, count, policy, ancestors = []) {
+		if (depth > 12 || ++count.value > 64) throw Object.assign(new Error('Fixture limit'), {code: 'limit-exceeded'});
+		const status = BlockAlmanacDiscovery.eligibility(blocks.getBlockType(block.name), policy, depth > 0, ancestors);
+		if (status !== 'candidate') throw Object.assign(new Error('Block governance or provider excludes fixture content'), {code: status + '-descendant'});
 		const attrs = { ...block.attributes };
 		delete attrs.metadata;
 		delete attrs.ref;
 		delete attrs.anchor;
 		// Keep structural spacing/layout, but let theme typography and colors show through.
-		if (attrs.style) {
+		if (config.safe.includes(block.name) && attrs.style) {
 			attrs.style = { ...attrs.style };
 			['color', 'typography', 'border', 'shadow'].forEach((key) => delete attrs.style[key]);
 		}
-		['backgroundColor', 'textColor', 'gradient', 'fontSize', 'fontFamily', 'customTextColor', 'customBackgroundColor'].forEach((key) => delete attrs[key]);
+		if (config.safe.includes(block.name)) ['backgroundColor', 'textColor', 'gradient', 'fontSize', 'fontFamily', 'customTextColor', 'customBackgroundColor'].forEach((key) => delete attrs[key]);
 		if (['core/image', 'core/cover', 'core/media-text'].includes(block.name)) {
 			delete attrs.id;
 			delete attrs.mediaId;
@@ -28,10 +30,11 @@
 			delete attrs.poster;
 			delete attrs.allowedVideoProviders;
 		}
-		return blocks.createBlock(block.name, attrs, block.innerBlocks.map((child) => normalize(child, depth + 1, count)));
+		return blocks.createBlock(block.name, attrs, block.innerBlocks.map((child) => normalize(child, depth + 1, count, policy, [...ancestors, block.name])));
 	}
 
-	function example(type) {
+	function example(type, provider) {
+		if (provider?.attributes !== null && provider?.attributes !== undefined) return [blocks.createBlock(type.name, provider.attributes)];
 		// Core's editor accordion example contains headings only, so it cannot toggle.
 		if (type.name === 'core/accordion') return [blocks.createBlock(type.name, {}, [1, 2].map((number) => blocks.createBlock('core/accordion-item', {}, [
 			blocks.createBlock('core/accordion-heading', { title: 'Accordion item ' + number }),
@@ -49,9 +52,17 @@
 		const preferences = wp.data.select('core/preferences');
 		const root = options.clientId ? editor.getBlockRootClientId(options.clientId) : null;
 		const types = blocks.getBlockTypes();
+		const settings = editor.getSettings();
+		// The post editor keeps custom PHP settings in core/editor, not the block-store whitelist.
+		const integration = settings.blockAlmanac || wp.data.select('core/editor')?.getEditorSettings?.()?.blockAlmanac || {};
 		const policy = {
 			safe: config.safe,
-			allowed: editor.getSettings().allowedBlockTypes,
+			providers: integration.providers || {},
+			registered: integration.registered,
+			disabled: integration.disabled || [],
+			unavailable: integration.unavailable || [],
+			allowed: settings.allowedBlockTypes,
+			hardAllowed: Object.hasOwn(integration, 'allowed') ? integration.allowed : settings.allowedBlockTypes,
 			hidden: preferences?.get('core', 'hiddenBlockTypes') || [],
 			insertable: (name) => editor.canInsertBlockType(name, root),
 		};
@@ -63,7 +74,7 @@
 			if (!tree.length) return false;
 			if (specimens.length >= 120 || !BlockAlmanacDiscovery.withinLimits(tree)) throw Object.assign(new Error('Fixture capacity exceeded'), {code: 'limit-exceeded'});
 			const count = {value: 0};
-			const normalized = tree.map((block) => normalize(block, 0, count));
+			const normalized = tree.map((block) => normalize(block, 0, count, policy));
 			const content = blocks.serialize(normalized);
 			const bytes = new TextEncoder().encode(content).length;
 			if (!content) return false;
@@ -78,7 +89,7 @@
 			if (row.status !== 'candidate') return;
 			const type = blocks.getBlockType(row.name);
 			try {
-				const tree = example(type);
+				const tree = example(type, policy.providers[row.name]);
 				row.status = add(row.name + ':default', row.name, row.title, row.category, tree) ? 'previewed' : 'missing-example';
 				if (row.status !== 'previewed') return;
 				if (options.includeStyles) {

@@ -16,4 +16,6 @@ For meaningful editor/frontend changes, use a disposable local page:
 4. Check the changed area at desktop/mobile widths. Existing saved catalogs still load without block-validation errors.
 5. Only when publication behavior changes: snapshot the site, explicitly publish a disposable test page, verify anonymous saved/unsaved behavior, then restore/remove it. Never publish a real private page just to test.
 
+For provider/governance changes, use a site-only bridge (never bake fixture names into core): prove an approved native/ACF sample against equivalent ordinary blocks, an explicit sample override, empty/contextual allowlists, hidden required children versus hard descendant denial, PHP/global exclusions and client unregistration. Changing availability while review is open must prevent stale Apply. Withdraw approval and verify saved custom callbacks stop running; restore temporary rules and keep the proof page private. ACF post-meta remains excluded; do not seed records or persist fields as part of this check.
+
 Small copy/styling changes need only the relevant checks. Record the actual result; do not turn this checklist into another exhaustive browser framework.

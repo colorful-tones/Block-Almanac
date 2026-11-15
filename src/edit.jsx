@@ -74,6 +74,38 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		}
 	}
 
+	function apply() {
+		if ( ! pending ) {
+			return;
+		}
+		try {
+			const current = window.BlockAlmanacEditor.generate( {
+				...attributes,
+				clientId,
+			} );
+			if ( JSON.stringify( current ) !== JSON.stringify( pending ) ) {
+				setError(
+					__(
+						'Block availability or specimen data changed. Refresh and review again before applying.',
+						'block-almanac'
+					)
+				);
+				return;
+			}
+			setAttributes( pending );
+			setError( '' );
+		} catch {
+			setError(
+				__(
+					'Availability could not be checked. Your saved showcase has not changed.',
+					'block-almanac'
+				)
+			);
+		} finally {
+			dispatch( { type: 'options' } );
+		}
+	}
+
 	return (
 		<>
 			<BlockControls>
@@ -202,13 +234,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						) }
 					</p>
 					<div className="ba-review-actions">
-						<Button
-							variant="primary"
-							onClick={ () => {
-								setAttributes( pending );
-								dispatch( { type: 'options' } );
-							} }
-						>
+						<Button variant="primary" onClick={ apply }>
 							{ __( 'Apply showcase', 'block-almanac' ) }
 						</Button>
 						<Button

@@ -25,6 +25,25 @@ test('discovery accounts for every registered block and respects authoring polic
 	]);
 });
 
+test('provider approval never bypasses governance, including required descendants', () => {
+	const { eligibility } = require(enginePath);
+	const type = { name: 'custom/badge' };
+	const policy = { safe: ['core/buttons', 'core/button'], providers: { 'custom/badge': {} }, registered: ['custom/badge', 'core/buttons', 'core/button'], hidden: [], allowed: true, disabled: [], insertable: () => true };
+	assert.equal(eligibility(type, policy), 'candidate');
+	assert.equal(eligibility(type, { ...policy, allowed: false }), 'disallowed');
+	assert.equal(eligibility(type, { ...policy, disabled: [type.name] }), 'governed-out');
+	assert.equal(eligibility(type, { ...policy, registered: [] }), 'unregistered');
+	assert.equal(eligibility(type, { ...policy, insertable: () => false }), 'unavailable-here');
+	const child = { name: 'core/button', parent: ['core/buttons'], supports: { inserter: false } };
+	assert.equal(eligibility(child, policy, true, ['core/buttons']), 'candidate');
+	assert.equal(eligibility(child, { ...policy, disabled: [child.name] }, true, ['core/buttons']), 'governed-out');
+	assert.equal(eligibility(child, { ...policy, allowed: ['core/buttons'] }, true, ['core/buttons']), 'disallowed');
+	assert.equal(eligibility(child, { ...policy, hardAllowed: true, allowed: ['core/buttons'], hidden: [child.name] }, true, ['core/buttons']), 'candidate');
+	// Core's own Group example contains a Button directly; retain existing snapshots.
+	assert.equal(eligibility(child, policy, true, ['core/group']), 'candidate');
+	assert.equal(eligibility({ ...type, parent: ['custom/container'] }, policy, true, ['core/group']), 'needs-context');
+});
+
 test('refresh diffs are stable and never mutate the saved snapshot', () => {
 	const { diff } = require(enginePath);
 	assert.equal(typeof diff, 'function', 'Refresh comparison must exist');
