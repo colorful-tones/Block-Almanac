@@ -2,7 +2,7 @@
 Tags: blocks, style guide, theme, design tokens
 Requires at least: 6.8
 Requires PHP: 8.1
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,13 +39,16 @@ On the same Makani test setup, an explicit ACF v3 section with native paragraph/
 
 == Changelog ==
 
+= 0.3.0 =
+* Allow explicit provider child templates and verify one governed ACF v3/native mixed composition without a separate renderer.
+* Bound the complete editor provider descriptor, including child templates, and preserve whole-tree governance and stale-review protection.
+
 = 0.2.0 =
 * Add developer-approved native and inline-data ACF specimen providers with mandatory attribute validation.
 * Honor contextual block governance and explicit global exclusions without dropping children merely hidden from standalone insertion.
 * Recheck availability and sample data before applying a reviewed proposal.
 * Document provider integration, tested scope and compatibility limits.
 * Restrict ACF adapter admission to Blocks v3 and verify a custom native static-card specimen through the shared provider pipeline.
-* Allow explicit provider child templates and verify one governed ACF v3/native mixed composition without a separate renderer.
 
 = 0.1.0 =
 * Initial local MVP: managed showcase, reviewable refresh, native specimens, token cards and coverage reporting.
