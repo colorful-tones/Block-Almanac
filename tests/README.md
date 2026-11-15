@@ -1,0 +1,19 @@
+# Focused verification
+
+Keep automation for plugin-owned behavior, not WordPress internals or a target coverage percentage.
+
+- `pnpm test`: discovery policy, structural diffs, fixture limits and a small set of editor workflows (review/apply, cancel, stale proposals, search and errors).
+- Run `wp eval-file tests/integration.php` from the plugin directory in local WordPress when rendering, sanitization, tokens or fixture validation changes. These tests use request-local fixtures; they do not save posts/settings or contact oEmbed providers.
+- Optional real-editor smoke check: load `tests/editor-workflow.js` into an authenticated page editor, then call `runBlockAlmanacEditorChecks()`. It generates proposals in memory without changing page attributes, preferences, registrations or publication. Use a normal page context with at least one supported block available. This complements, rather than replaces, checking the UI.
+
+## Short manual checklist
+
+For meaningful editor/frontend changes, use a disposable local page:
+
+1. Generate → review → cancel leaves content intact; Apply requires a separate save. Changed generation options invalidate pending review.
+2. Sidebar settings, refresh and coverage search work. Keyboard dismissal/focus return and narrow layouts remain usable.
+3. Preview uses the active theme's fonts/styles; native interactive specimens work and the frontend loads no Almanac editor assets.
+4. Check the changed area at desktop/mobile widths. Existing saved catalogs still load without block-validation errors.
+5. Only when publication behavior changes: snapshot the site, explicitly publish a disposable test page, verify anonymous saved/unsaved behavior, then restore/remove it. Never publish a real private page just to test.
+
+Small copy/styling changes need only the relevant checks. Record the actual result; do not turn this checklist into another exhaustive browser framework.

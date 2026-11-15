@@ -1,0 +1,104 @@
+<?php
+/**
+ * Plugin Name: Block Almanac
+ * Description: A managed front-end reference for your theme's blocks and design tokens.
+ * Version: 0.0.1
+ * Requires at least: 6.8
+ * Requires PHP: 8.1
+ * Author: Noma Digital
+ * License: GPL-2.0-or-later
+ * Text Domain: block-almanac
+ */
+namespace BlockAlmanac;
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+require_once __DIR__ . '/includes/tokens.php';
+
+/** Load only the editor adapter in wp-admin; front-end specimens use native assets. */
+function register_catalog() {
+	$url = plugin_dir_url( __FILE__ );
+	wp_register_script( 'block-almanac-discovery', $url . 'assets/discovery.js', array(), filemtime( __DIR__ . '/assets/discovery.js' ), true );
+	wp_register_script( 'block-almanac-generator', $url . 'assets/generator.js', array( 'block-almanac-discovery', 'wp-blocks', 'wp-data', 'wp-block-editor', 'wp-preferences' ), filemtime( __DIR__ . '/assets/generator.js' ), true );
+
+	wp_add_inline_script( 'block-almanac-generator', 'window.BlockAlmanacConfig = ' . wp_json_encode( array( 'safe' => supported_blocks(), 'sample' => $url . 'assets/sample.svg' ) ) . ';', 'before' );
+	$editor_asset = require __DIR__ . '/build/index.asset.php';
+	wp_register_script( 'block-almanac-editor', $url . 'build/index.js', array_merge( array( 'block-almanac-generator' ), $editor_asset['dependencies'] ), $editor_asset['version'], true );
+	wp_register_style( 'block-almanac-style', $url . 'assets/style.css', array(), filemtime( __DIR__ . '/assets/style.css' ) );
+	register_block_type( __DIR__, array( 'render_callback' => __NAMESPACE__ . '\\render_catalog' ) );
+}
+add_action( 'init', __NAMESPACE__ . '\\register_catalog', 20 );
+
+/** Explicit inert/core coverage for the MVP. Unknown providers are not executed. */
+function supported_blocks() {
+	return array(
+		'core/paragraph', 'core/heading', 'core/list', 'core/list-item', 'core/quote',
+		'core/pullquote', 'core/code', 'core/preformatted', 'core/verse', 'core/table',
+		'core/image', 'core/gallery', 'core/cover', 'core/media-text', 'core/buttons',
+		'core/button', 'core/columns', 'core/column', 'core/group', 'core/separator',
+		'core/spacer', 'core/details', 'core/accordion', 'core/accordion-item',
+		'core/accordion-heading', 'core/accordion-panel',
+	);
+}
+
+/** Validate before any callbacks run; preserve required nested children. */
+function sanitize_tree( $blocks, &$remaining, $depth = 0 ) {
+	if ( $depth > 12 && ! empty( $blocks ) ) { return false; }
+	$clean = array();
+	foreach ( $blocks as $block ) {
+		$name = $block['blockName'];
+		if ( ! $name && '' === trim( $block['innerHTML'] ) ) { continue; }
+		if ( --$remaining < 0 ) { return false; }
+		if ( ! in_array( $name, supported_blocks(), true ) || ! \WP_Block_Type_Registry::get_instance()->is_registered( $name ) ) { return false; }
+		// Cover's renderer can fetch oEmbeds or site featured images. Only its
+		// inert image mode is permitted, before any block callbacks execute.
+		if ( 'core/cover' === $name && (
+			( array_key_exists( 'backgroundType', $block['attrs'] ) && 'image' !== $block['attrs']['backgroundType'] ) ||
+			( array_key_exists( 'useFeaturedImage', $block['attrs'] ) && false !== $block['attrs']['useFeaturedImage'] )
+		) ) { return false; }
+		$children = sanitize_tree( $block['innerBlocks'], $remaining, $depth + 1 );
+		if ( false === $children ) { return false; }
+		$block['innerBlocks'] = $children;
+		$block['attrs'] = filter_block_kses_value( $block['attrs'], 'post' );
+		// Bindings can pull real site data. Specimens are intentionally self-contained.
+		unset( $block['attrs']['metadata'], $block['attrs']['ref'] );
+		if ( isset( $block['attrs']['tagName'] ) && ! in_array( $block['attrs']['tagName'], array( 'div', 'section', 'article', 'aside', 'main', 'header', 'footer' ), true ) ) {
+			unset( $block['attrs']['tagName'] );
+		}
+		$block['innerHTML'] = wp_kses_post( $block['innerHTML'] );
+		$block['innerContent'] = array_map( static fn( $chunk ) => is_string( $chunk ) ? wp_kses_post( $chunk ) : null, $block['innerContent'] );
+		$clean[] = $block;
+	}
+	return $clean;
+}
+
+/** Render the saved structural snapshot, not a live registry expansion. */
+function render_catalog( $attributes ) {
+	static $rendering = false;
+	if ( $rendering ) { return ''; }
+	$rendering = true;
+	try {
+		$html = '<div ' . get_block_wrapper_attributes( array( 'class' => 'block-almanac' ) ) . '>';
+		if ( ! empty( $attributes['showTokens'] ) ) { $html .= render_tokens(); }
+		$specimens = $attributes['specimens'] ?? array();
+		if ( ! is_array( $specimens ) ) { $specimens = array(); }
+		$budget = 1000000;
+		foreach ( array_slice( $specimens, 0, 120 ) as $specimen ) {
+			if ( ! is_array( $specimen ) || ! is_string( $specimen['content'] ?? null ) ) { continue; }
+			$content = $specimen['content'];
+			$budget -= strlen( $content );
+			if ( strlen( $content ) > 30000 || $budget < 0 ) { continue; }
+			$remaining = 64;
+			$tree = sanitize_tree( parse_blocks( $content ), $remaining );
+			if ( false === $tree || empty( $tree ) ) { continue; }
+			$title = is_string( $specimen['title'] ?? null ) ? $specimen['title'] : '';
+			$name = is_string( $specimen['name'] ?? null ) ? $specimen['name'] : '';
+			$html .= '<section class="ba-specimen"><div class="ba-label">' . esc_html( $title ) . ' <code>' . esc_html( $name ) . '</code></div><div class="ba-preview is-layout-constrained">';
+			foreach ( $tree as $block ) { $html .= render_block( $block ); }
+			$html .= '</div></section>';
+		}
+		return $html . '</div>';
+	} finally {
+		$rendering = false;
+	}
+}

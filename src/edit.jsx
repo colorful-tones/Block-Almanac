@@ -1,0 +1,235 @@
+import {
+	BlockControls,
+	InspectorControls,
+	useBlockProps,
+} from '@wordpress/block-editor';
+import {
+	Button,
+	Modal,
+	Notice,
+	PanelBody,
+	ToggleControl,
+	ToolbarButton,
+	ToolbarGroup,
+} from '@wordpress/components';
+import { useEffect, useReducer, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { update } from '@wordpress/icons';
+import { reviewReducer } from './review-state.cjs';
+import CatalogSummary from './catalog-summary';
+import Coverage from './coverage';
+
+const options = [
+	[ 'showTokens', __( 'Show live design tokens', 'block-almanac' ) ],
+	[
+		'includeStyles',
+		__( 'Include registered block styles', 'block-almanac' ),
+	],
+	[
+		'includeVariations',
+		__( 'Include supported inserter variations', 'block-almanac' ),
+	],
+];
+
+export default function Edit( { attributes, setAttributes, clientId } ) {
+	const [ review, dispatch ] = useReducer( reviewReducer, null );
+	const [ error, setError ] = useState( '' );
+	const [ coverageOpen, setCoverageOpen ] = useState( false );
+	const saved = attributes.specimens || [];
+	const signature = JSON.stringify(
+		options.map( ( [ key ] ) => attributes[ key ] )
+	);
+	useEffect( () => {
+		dispatch( { type: 'options' } );
+	}, [ signature ] );
+	const pending = review?.options === signature ? review.pending : null;
+	const changes = pending
+		? window.BlockAlmanacDiscovery.diff( saved, pending.specimens )
+		: null;
+	const label = saved.length
+		? __( 'Refresh showcase', 'block-almanac' )
+		: __( 'Generate showcase', 'block-almanac' );
+
+	function refresh() {
+		try {
+			const generated = window.BlockAlmanacEditor.generate( {
+				...attributes,
+				clientId,
+			} );
+			dispatch( {
+				type: 'generate',
+				pending: generated,
+				options: signature,
+			} );
+			setError( '' );
+		} catch ( exception ) {
+			setError(
+				__(
+					'Generation failed. Your saved showcase has not changed.',
+					'block-almanac'
+				) +
+					' ' +
+					exception.message
+			);
+		}
+	}
+
+	return (
+		<>
+			<BlockControls>
+				<ToolbarGroup>
+					<ToolbarButton
+						icon={ update }
+						label={ label }
+						onClick={ refresh }
+					/>
+				</ToolbarGroup>
+			</BlockControls>
+			<InspectorControls>
+				<PanelBody title={ __( 'Showcase settings', 'block-almanac' ) }>
+					{ options.map( ( [ key, title ] ) => (
+						<ToggleControl
+							key={ key }
+							label={ title }
+							checked={ attributes[ key ] }
+							onChange={ ( value ) => {
+								setAttributes( { [ key ]: value } );
+								dispatch( { type: 'options' } );
+							} }
+						/>
+					) ) }
+				</PanelBody>
+				<PanelBody
+					title={ __( 'Coverage and exclusions', 'block-almanac' ) }
+					initialOpen={ false }
+				>
+					<p>
+						{ __(
+							'Inspect discovered block types, exclusions and generation warnings.',
+							'block-almanac'
+						) }
+					</p>
+					<Button
+						variant="secondary"
+						onClick={ () => setCoverageOpen( true ) }
+					>
+						{ __( 'Open coverage report', 'block-almanac' ) }
+					</Button>
+				</PanelBody>
+				<PanelBody
+					title={ __( 'Saved specimens', 'block-almanac' ) }
+					initialOpen={ false }
+				>
+					<ul>
+						{ saved.map( ( item ) => (
+							<li key={ item.id }>{ item.title }</li>
+						) ) }
+					</ul>
+				</PanelBody>
+			</InspectorControls>
+			<div { ...useBlockProps( { className: 'ba-editor' } ) }>
+				<CatalogSummary
+					savedCount={ saved.length }
+					coverageCount={ ( attributes.coverage || [] ).length }
+					onRefresh={ refresh }
+					onCoverage={ () => setCoverageOpen( true ) }
+				/>
+				{ error && (
+					<Notice status="error" isDismissible={ false }>
+						{ error }
+					</Notice>
+				) }
+			</div>
+			{ pending && (
+				<Modal
+					title={ __( 'Review refresh', 'block-almanac' ) }
+					onRequestClose={ () => dispatch( { type: 'options' } ) }
+					className="ba-review"
+					size="large"
+				>
+					<p>
+						{ sprintf(
+							/* translators: %d: Number of proposed specimens. */ _n(
+								'%d specimen proposed',
+								'%d specimens proposed',
+								pending.specimens.length,
+								'block-almanac'
+							),
+							pending.specimens.length
+						) }
+					</p>
+					{ ! changes.added.length &&
+						! changes.removed.length &&
+						! changes.changed.length && (
+							<Notice status="info" isDismissible={ false }>
+								{ __(
+									'No structural specimen changes. Applying can still update coverage and exclusions.',
+									'block-almanac'
+								) }
+							</Notice>
+						) }
+					{ [
+						[ 'added', __( 'Added', 'block-almanac' ) ],
+						[ 'removed', __( 'Removed', 'block-almanac' ) ],
+						[ 'changed', __( 'Changed', 'block-almanac' ) ],
+					].map( ( [ kind, title ] ) => (
+						<section key={ kind }>
+							<h2>
+								{ title }
+								{ ' (' }
+								{ changes[ kind ].length }
+								{ ')' }
+							</h2>
+							<ul>
+								{ changes[ kind ].map( ( id ) => (
+									<li key={ id }>
+										<code>{ id }</code>
+									</li>
+								) ) }
+							</ul>
+						</section>
+					) ) }
+					<details>
+						<summary>
+							{ __( 'Coverage and exclusions', 'block-almanac' ) }
+						</summary>
+						<Coverage rows={ pending.coverage } />
+					</details>
+					<p>
+						{ __(
+							'Applying updates this editor only. Save/update the page to change the front end. Page privacy and publication are controlled by WordPress.',
+							'block-almanac'
+						) }
+					</p>
+					<div className="ba-review-actions">
+						<Button
+							variant="primary"
+							onClick={ () => {
+								setAttributes( pending );
+								dispatch( { type: 'options' } );
+							} }
+						>
+							{ __( 'Apply showcase', 'block-almanac' ) }
+						</Button>
+						<Button
+							variant="tertiary"
+							onClick={ () => dispatch( { type: 'options' } ) }
+						>
+							{ __( 'Cancel', 'block-almanac' ) }
+						</Button>
+					</div>
+				</Modal>
+			) }
+			{ coverageOpen && (
+				<Modal
+					title={ __( 'Coverage and exclusions', 'block-almanac' ) }
+					onRequestClose={ () => setCoverageOpen( false ) }
+					size="large"
+					className="ba-coverage"
+				>
+					<Coverage rows={ attributes.coverage || [] } />
+				</Modal>
+			) }
+		</>
+	);
+}

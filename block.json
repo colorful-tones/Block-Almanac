@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "block-almanac/catalog",
+  "title": "Block Almanac",
+  "category": "design",
+  "icon": "book-alt",
+  "description": "Generate and review a front-end showcase of available blocks and theme tokens.",
+  "textdomain": "block-almanac",
+  "attributes": {
+    "specimens": { "type": "array", "default": [] },
+    "coverage": { "type": "array", "default": [] },
+    "showTokens": { "type": "boolean", "default": true },
+    "includeStyles": { "type": "boolean", "default": true },
+    "includeVariations": { "type": "boolean", "default": true }
+  },
+  "supports": { "html": false, "align": ["wide", "full"], "multiple": false },
+  "editorScript": "block-almanac-editor",
+  "editorStyle": "file:./build/index.css",
+  "style": "block-almanac-style"
+}

@@ -1,0 +1,11 @@
+.ba-editor-actions,
+.ba-review-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.ba-review code,
+.ba-coverage code {
+	overflow-wrap: anywhere;
+}
