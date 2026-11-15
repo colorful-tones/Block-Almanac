@@ -35,6 +35,8 @@ No. Review and apply the refresh in the editor, then save/update the page.
 
 Local Noma theme on WordPress 7.2-beta5 / PHP 8.5, plus native dynamic badge/ACF v3 testimonial proof with Ollie and a custom static-card proof with Makani on WordPress 7.1.4 / PHP 8.5.12. Broader WordPress, older-runtime and third-party compatibility remain unverified. Not ready for directory submission.
 
+On the same Makani test setup, an explicit ACF v3 section with native paragraph/buttons and an approved nested ACF v3 testimonial also passed editor save/reload, ordinary frontend equivalence and whole-tree governance checks. Providers may supply a bounded WordPress InnerBlocks template alongside explicit root attributes; all custom descendants still need their own approval. This is not arbitrary ACF composition/context/post-meta coverage.
+
 == Changelog ==
 
 = 0.2.0 =
@@ -43,6 +45,7 @@ Local Noma theme on WordPress 7.2-beta5 / PHP 8.5, plus native dynamic badge/ACF
 * Recheck availability and sample data before applying a reviewed proposal.
 * Document provider integration, tested scope and compatibility limits.
 * Restrict ACF adapter admission to Blocks v3 and verify a custom native static-card specimen through the shared provider pipeline.
+* Allow explicit provider child templates and verify one governed ACF v3/native mixed composition without a separate renderer.
 
 = 0.1.0 =
 * Initial local MVP: managed showcase, reviewable refresh, native specimens, token cards and coverage reporting.

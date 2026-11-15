@@ -208,6 +208,7 @@ $provider_filter  = static function ( $providers ) use ( $provider_name ) {
 	$providers[ $provider_name ] = array(
 		'type'                => 'native',
 		'attributes'          => array( 'message' => 'Approved provider' ),
+		'innerBlocks'         => array( array( 'core/paragraph', array( 'content' => 'Nested sample' ) ) ),
 		'validate_attributes' => static fn( $attrs ) => 'Approved provider' === ( $attrs['message'] ?? null ),
 	);
 	return $providers;
@@ -225,7 +226,24 @@ try {
 	$check( ! str_contains( $render( '<!-- wp:group --><div class="wp-block-group">' . $markup . $provider_content . '</div><!-- /wp:group -->' ), 'ba-specimen' ) && 0 === $provider_calls, 'Developer exclusions reject an entire nested fixture before rendering' );
 	$settings = \BlockAlmanac\provider_editor_settings( array(), new WP_Block_Editor_Context() );
 	$check( in_array( $provider_name, $settings['blockAlmanac']['disabled'], true ), 'Developer exclusions are exposed to the editor policy' );
+	$descriptor = (array) $settings['blockAlmanac']['providers'];
+	$check( array( array( 'core/paragraph', array( 'content' => 'Nested sample' ) ) ) === $descriptor[ $provider_name ]['innerBlocks'] && ! isset( $descriptor[ $provider_name ]['validate_attributes'] ), 'Child templates enter the editor as data without provider callbacks' );
 	remove_filter( 'block_almanac_block_enabled', $deny_provider, 10 );
+	$invalid_template = static function ( $providers ) use ( $provider_name ) {
+		unset( $providers[ $provider_name ]['attributes'] );
+		return $providers;
+	};
+	add_filter( 'block_almanac_specimen_providers', $invalid_template, 11 );
+	$check( ! isset( \BlockAlmanac\specimen_providers( array() )[ $provider_name ] ), 'Child templates require an explicit root sample' );
+	remove_filter( 'block_almanac_specimen_providers', $invalid_template, 11 );
+	$oversized_template = static function ( $providers ) use ( $provider_name ) {
+		$providers[ $provider_name ]['innerBlocks'][0][1]['content'] = str_repeat( 'x', 30001 );
+		return $providers;
+	};
+	add_filter( 'block_almanac_specimen_providers', $oversized_template, 11 );
+	$settings = \BlockAlmanac\provider_editor_settings( array(), new WP_Block_Editor_Context() );
+	$check( in_array( $provider_name, $settings['blockAlmanac']['unavailable'], true ) && ! isset( ( (array) $settings['blockAlmanac']['providers'] )[ $provider_name ] ), 'The descriptor byte bound includes child templates' );
+	remove_filter( 'block_almanac_specimen_providers', $oversized_template, 11 );
 	remove_filter( 'block_almanac_specimen_providers', $provider_filter );
 	$render( $provider_content );
 	$check( 0 === $provider_calls, 'Provider withdrawal rejects saved specimens without executing callbacks' );

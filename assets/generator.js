@@ -83,7 +83,15 @@
 			provider?.attributes !== null &&
 			provider?.attributes !== undefined
 		) {
-			return [ blocks.createBlock( type.name, provider.attributes ) ];
+			return [
+				blocks.createBlock(
+					type.name,
+					provider.attributes,
+					blocks.createBlocksFromInnerBlocksTemplate(
+						provider.innerBlocks || []
+					)
+				),
+			];
 		}
 		// Core's editor accordion example contains headings only, so it cannot toggle.
 		if ( type.name === 'core/accordion' ) {

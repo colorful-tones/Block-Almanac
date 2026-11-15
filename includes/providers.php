@@ -30,6 +30,10 @@ function specimen_providers( $context ) {
 		if ( array_key_exists( 'attributes', $definition ) && ! is_array( $definition['attributes'] ) ) {
 			continue;
 		}
+		// A child template extends an explicit sample, never an implicit registered example.
+		if ( array_key_exists( 'innerBlocks', $definition ) && ( ! is_array( $definition['innerBlocks'] ) || ! isset( $definition['attributes'] ) ) ) {
+			continue;
+		}
 		$providers[ $name ] = $definition;
 	}
 	return $providers;
@@ -137,17 +141,20 @@ function provider_editor_settings( $settings, $editor_context ) {
 			$unavailable[] = $name;
 			continue;
 		}
-		$attributes = $provider['attributes'] ?? null;
+		$descriptor = array(
+			'type'       => $provider['type'],
+			'attributes' => $provider['attributes'] ?? null,
+		);
+		if ( array_key_exists( 'innerBlocks', $provider ) ) {
+			$descriptor['innerBlocks'] = $provider['innerBlocks'];
+		}
 		// Only data crosses into JS. Callables stay in the trusted server registry.
-		$json = wp_json_encode( $attributes );
+		$json = wp_json_encode( $descriptor );
 		if ( false === $json || strlen( $json ) > 30000 ) {
 			$unavailable[] = $name;
 			continue;
 		}
-		$descriptors[ $name ] = array(
-			'type'       => $provider['type'],
-			'attributes' => $attributes,
-		);
+		$descriptors[ $name ] = $descriptor;
 	}
 	$registered = array_keys( \WP_Block_Type_Registry::get_instance()->get_all_registered() );
 	$disabled   = array_values( array_filter( $registered, static fn( $name ) => ! block_enabled( $name, $context ) ) );
