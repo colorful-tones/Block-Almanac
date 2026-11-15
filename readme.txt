@@ -2,7 +2,7 @@
 Tags: blocks, style guide, theme, design tokens
 Requires at least: 6.8
 Requires PHP: 8.1
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Generate a managed front-end showcase of your theme's blocks and design tokens.
 
 Early development MVP. Insert the Block Almanac block into a page, generate examples, review and apply changes, then use WordPress's normal save/publish controls.
 
-The catalog uses native frontend block rendering and an explicit safe core-block subset. It reports unsupported/contextual blocks instead of executing arbitrary callbacks. Theme design tokens remain live; changes to the specimen set require refreshing and saving the page.
+The catalog uses native frontend block rendering, an explicit safe core-block subset and developer-approved specimen providers with mandatory attribute validation. It reports unsupported/contextual blocks instead of executing arbitrary callbacks. Theme design tokens remain live; changes to the specimen set require refreshing and saving the page.
 
 == Installation ==
 
@@ -25,7 +25,7 @@ The catalog uses native frontend block rendering and an explicit safe core-block
 
 = Does it support every installed block? =
 
-No. The editor inventories registrations and explains exclusions. This MVP renders a safe core-block subset; third-party adapters are future work.
+No. The editor inventories registrations and explains exclusions. It renders a safe core-block subset plus explicitly approved native/inline-data ACF providers. Provider approval never overrides supported block-governance policies. Arbitrary third-party callbacks and ACF post-meta specimens remain excluded; see README.md for integration contracts and limits.
 
 = Does refresh immediately change a published page? =
 
@@ -33,9 +33,15 @@ No. Review and apply the refresh in the editor, then save/update the page.
 
 = What has been tested? =
 
-Local Noma theme on WordPress 7.2-beta5 and PHP 8.5 only. Stable WordPress and older-runtime compatibility remain unverified. Not ready for directory submission.
+Local Noma theme on WordPress 7.2-beta5 / PHP 8.5, plus a narrow native badge/ACF testimonial provider proof with Ollie on WordPress 7.1.4 / PHP 8.5.12. Broader WordPress, older-runtime and third-party compatibility remain unverified. Not ready for directory submission.
 
 == Changelog ==
+
+= 0.2.0 =
+* Add developer-approved native and inline-data ACF specimen providers with mandatory attribute validation.
+* Honor contextual block governance and explicit global exclusions without dropping children merely hidden from standalone insertion.
+* Recheck availability and sample data before applying a reviewed proposal.
+* Document provider integration, tested scope and compatibility limits.
 
 = 0.1.0 =
 * Initial local MVP: managed showcase, reviewable refresh, native specimens, token cards and coverage reporting.

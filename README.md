@@ -1,6 +1,6 @@
 # Block Almanac
 
-A developer-facing front-end reference for the active theme's blocks and design tokens. **Version 0.1.0 — early MVP, not a WordPress.org-ready release.**
+A developer-facing front-end reference for the active theme's blocks and design tokens. **Version 0.2.0 — early MVP, not a WordPress.org-ready release.**
 
 ## Use it
 
