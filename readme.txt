@@ -2,7 +2,7 @@
 Tags: blocks, style guide, theme, design tokens
 Requires at least: 6.8
 Requires PHP: 8.1
-Stable tag: 0.0.1
+Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,5 +37,5 @@ Local Noma theme on WordPress 7.2-beta5 and PHP 8.5 only. Stable WordPress and o
 
 == Changelog ==
 
-= 0.0.1 =
+= 0.1.0 =
 * Initial local MVP: managed showcase, reviewable refresh, native specimens, token cards and coverage reporting.

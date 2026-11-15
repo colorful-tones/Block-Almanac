@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Block Almanac
  * Description: A managed front-end reference for your theme's blocks and design tokens.
- * Version: 0.0.1
+ * Version: 0.1.0
  * Requires at least: 6.8
  * Requires PHP: 8.1
  * Author: Noma Digital
