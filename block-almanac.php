@@ -8,21 +8,39 @@
  * Author: Noma Digital
  * License: GPL-2.0-or-later
  * Text Domain: block-almanac
+ *
+ * @package BlockAlmanac
  */
+
 namespace BlockAlmanac;
 
-if ( ! defined( 'ABSPATH' ) ) { exit; }
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 require_once __DIR__ . '/includes/tokens.php';
 require_once __DIR__ . '/includes/providers.php';
 
-/** Load only the editor adapter in wp-admin; front-end specimens use native assets. */
+/**
+ * Load only the editor adapter in wp-admin; front-end specimens use native assets.
+ *
+ * @return void
+ */
 function register_catalog() {
 	$url = plugin_dir_url( __FILE__ );
 	wp_register_script( 'block-almanac-discovery', $url . 'assets/discovery.js', array(), filemtime( __DIR__ . '/assets/discovery.js' ), true );
 	wp_register_script( 'block-almanac-generator', $url . 'assets/generator.js', array( 'block-almanac-discovery', 'wp-blocks', 'wp-data', 'wp-block-editor', 'wp-editor', 'wp-preferences' ), filemtime( __DIR__ . '/assets/generator.js' ), true );
 
-	wp_add_inline_script( 'block-almanac-generator', 'window.BlockAlmanacConfig = ' . wp_json_encode( array( 'safe' => supported_blocks(), 'sample' => $url . 'assets/sample.svg' ) ) . ';', 'before' );
+	wp_add_inline_script(
+		'block-almanac-generator',
+		'window.BlockAlmanacConfig = ' . wp_json_encode(
+			array(
+				'safe'   => supported_blocks(),
+				'sample' => $url . 'assets/sample.svg',
+			)
+		) . ';',
+		'before'
+	);
 	$editor_asset = require __DIR__ . '/build/index.asset.php';
 	wp_register_script( 'block-almanac-editor', $url . 'build/index.js', array_merge( array( 'block-almanac-generator' ), $editor_asset['dependencies'] ), $editor_asset['version'], true );
 	wp_register_style( 'block-almanac-style', $url . 'assets/style.css', array(), filemtime( __DIR__ . '/assets/style.css' ) );
@@ -30,84 +48,160 @@ function register_catalog() {
 }
 add_action( 'init', __NAMESPACE__ . '\\register_catalog', 20 );
 
-/** Explicit inert/core coverage for the MVP. Unknown providers are not executed. */
+/**
+ * Return explicit inert/core coverage. Unknown providers are not executed.
+ *
+ * @return string[] Supported core block names.
+ */
 function supported_blocks() {
 	return array(
-		'core/paragraph', 'core/heading', 'core/list', 'core/list-item', 'core/quote',
-		'core/pullquote', 'core/code', 'core/preformatted', 'core/verse', 'core/table',
-		'core/image', 'core/gallery', 'core/cover', 'core/media-text', 'core/buttons',
-		'core/button', 'core/columns', 'core/column', 'core/group', 'core/separator',
-		'core/spacer', 'core/details', 'core/accordion', 'core/accordion-item',
-		'core/accordion-heading', 'core/accordion-panel',
+		'core/paragraph',
+		'core/heading',
+		'core/list',
+		'core/list-item',
+		'core/quote',
+		'core/pullquote',
+		'core/code',
+		'core/preformatted',
+		'core/verse',
+		'core/table',
+		'core/image',
+		'core/gallery',
+		'core/cover',
+		'core/media-text',
+		'core/buttons',
+		'core/button',
+		'core/columns',
+		'core/column',
+		'core/group',
+		'core/separator',
+		'core/spacer',
+		'core/details',
+		'core/accordion',
+		'core/accordion-item',
+		'core/accordion-heading',
+		'core/accordion-panel',
 	);
 }
 
-/** Validate before any callbacks run; preserve required nested children. */
+/**
+ * Validate before any callbacks run; preserve required nested children.
+ *
+ * @param array      $blocks    Parsed blocks.
+ * @param int        $remaining Shared remaining node budget, modified by reference.
+ * @param int        $depth     Current nesting depth.
+ * @param array|null $policy    Resolved context and trusted providers.
+ * @param string[]   $ancestors Ancestor block names.
+ * @return array|false Sanitized blocks, or false when the whole fixture is rejected.
+ */
 function sanitize_tree( $blocks, &$remaining, $depth = 0, $policy = null, $ancestors = array() ) {
-	if ( $depth > 12 && ! empty( $blocks ) ) { return false; }
+	if ( $depth > 12 && ! empty( $blocks ) ) {
+		return false;
+	}
 	if ( null === $policy ) {
 		$context = policy_context( 'render' );
-		$policy = array( 'context' => $context, 'providers' => specimen_providers( $context ) );
+		$policy  = array(
+			'context'   => $context,
+			'providers' => specimen_providers( $context ),
+		);
 	}
 	$clean = array();
 	foreach ( $blocks as $block ) {
 		$name = $block['blockName'];
-		if ( ! $name && '' === trim( $block['innerHTML'] ) ) { continue; }
-		if ( --$remaining < 0 ) { return false; }
-		$core = in_array( $name, supported_blocks(), true );
+		if ( ! $name && '' === trim( $block['innerHTML'] ) ) {
+			continue;
+		}
+		if ( --$remaining < 0 ) {
+			return false;
+		}
+		$core     = in_array( $name, supported_blocks(), true );
 		$provider = $policy['providers'][ $name ] ?? null;
-		if ( ! block_enabled( $name, $policy['context'] ) || ( ! $core && ( ! $provider || ! provider_available( $name, $provider, $policy['context'] ) ) ) ) { return false; }
+		if ( ! block_enabled( $name, $policy['context'] ) || ( ! $core && ( ! $provider || ! provider_available( $name, $provider, $policy['context'] ) ) ) ) {
+			return false;
+		}
 		$type = \WP_Block_Type_Registry::get_instance()->get_registered( $name );
-		if ( ! $core && ! empty( $type->parent ) && ! in_array( end( $ancestors ), $type->parent, true ) ) { return false; }
-		if ( ! $core && ! empty( $type->ancestor ) && ! array_intersect( $type->ancestor, $ancestors ) ) { return false; }
+		if ( ! $core && ! empty( $type->parent ) && ! in_array( end( $ancestors ), $type->parent, true ) ) {
+			return false;
+		}
+		if ( ! $core && ! empty( $type->ancestor ) && ! array_intersect( $type->ancestor, $ancestors ) ) {
+			return false;
+		}
 		// Cover's renderer can fetch oEmbeds or site featured images. Only its
 		// inert image mode is permitted, before any block callbacks execute.
 		if ( 'core/cover' === $name && (
 			( array_key_exists( 'backgroundType', $block['attrs'] ) && 'image' !== $block['attrs']['backgroundType'] ) ||
 			( array_key_exists( 'useFeaturedImage', $block['attrs'] ) && false !== $block['attrs']['useFeaturedImage'] )
-		) ) { return false; }
+		) ) {
+			return false;
+		}
 		$block['attrs'] = filter_block_kses_value( $block['attrs'], 'post' );
 		// Bindings can pull real site data. Specimens are intentionally self-contained.
 		unset( $block['attrs']['metadata'], $block['attrs']['ref'] );
-		if ( ! $core && ! provider_attributes_valid( $name, $block['attrs'], $provider, $policy['context'] ) ) { return false; }
+		if ( ! $core && ! provider_attributes_valid( $name, $block['attrs'], $provider, $policy['context'] ) ) {
+			return false;
+		}
 		$children = sanitize_tree( $block['innerBlocks'], $remaining, $depth + 1, $policy, array_merge( $ancestors, array( $name ) ) );
-		if ( false === $children ) { return false; }
+		if ( false === $children ) {
+			return false;
+		}
 		$block['innerBlocks'] = $children;
 		if ( isset( $block['attrs']['tagName'] ) && ! in_array( $block['attrs']['tagName'], array( 'div', 'section', 'article', 'aside', 'main', 'header', 'footer' ), true ) ) {
 			unset( $block['attrs']['tagName'] );
 		}
-		$block['innerHTML'] = wp_kses_post( $block['innerHTML'] );
+		$block['innerHTML']    = wp_kses_post( $block['innerHTML'] );
 		$block['innerContent'] = array_map( static fn( $chunk ) => is_string( $chunk ) ? wp_kses_post( $chunk ) : null, $block['innerContent'] );
-		$clean[] = $block;
+		$clean[]               = $block;
 	}
 	return $clean;
 }
 
-/** Render the saved structural snapshot, not a live registry expansion. */
+/**
+ * Render the saved structural snapshot, not a live registry expansion.
+ *
+ * @param array $attributes Saved catalog attributes.
+ * @return string Sanitized catalog markup.
+ */
 function render_catalog( $attributes ) {
 	static $rendering = false;
-	if ( $rendering ) { return ''; }
+	if ( $rendering ) {
+		return '';
+	}
 	$rendering = true;
 	try {
 		$html = '<div ' . get_block_wrapper_attributes( array( 'class' => 'block-almanac' ) ) . '>';
-		if ( ! empty( $attributes['showTokens'] ) ) { $html .= render_tokens(); }
+		if ( ! empty( $attributes['showTokens'] ) ) {
+			$html .= render_tokens();
+		}
 		$specimens = $attributes['specimens'] ?? array();
-		if ( ! is_array( $specimens ) ) { $specimens = array(); }
-		$budget = 1000000;
+		if ( ! is_array( $specimens ) ) {
+			$specimens = array();
+		}
+		$budget  = 1000000;
 		$context = policy_context( 'render' );
-		$policy = array( 'context' => $context, 'providers' => specimen_providers( $context ) );
+		$policy  = array(
+			'context'   => $context,
+			'providers' => specimen_providers( $context ),
+		);
 		foreach ( array_slice( $specimens, 0, 120 ) as $specimen ) {
-			if ( ! is_array( $specimen ) || ! is_string( $specimen['content'] ?? null ) ) { continue; }
+			if ( ! is_array( $specimen ) || ! is_string( $specimen['content'] ?? null ) ) {
+				continue;
+			}
 			$content = $specimen['content'];
 			$budget -= strlen( $content );
-			if ( strlen( $content ) > 30000 || $budget < 0 ) { continue; }
+			if ( strlen( $content ) > 30000 || $budget < 0 ) {
+				continue;
+			}
 			$remaining = 64;
-			$tree = sanitize_tree( parse_blocks( $content ), $remaining, 0, $policy );
-			if ( false === $tree || empty( $tree ) ) { continue; }
+			$tree      = sanitize_tree( parse_blocks( $content ), $remaining, 0, $policy );
+			if ( false === $tree || empty( $tree ) ) {
+				continue;
+			}
 			$title = is_string( $specimen['title'] ?? null ) ? $specimen['title'] : '';
-			$name = is_string( $specimen['name'] ?? null ) ? $specimen['name'] : '';
+			$name  = is_string( $specimen['name'] ?? null ) ? $specimen['name'] : '';
 			$html .= '<section class="ba-specimen"><div class="ba-label">' . esc_html( $title ) . ' <code>' . esc_html( $name ) . '</code></div><div class="ba-preview is-layout-constrained">';
-			foreach ( $tree as $block ) { $html .= render_block( $block ); }
+			foreach ( $tree as $block ) {
+				$html .= render_block( $block );
+			}
 			$html .= '</div></section>';
 		}
 		return $html . '</div>';

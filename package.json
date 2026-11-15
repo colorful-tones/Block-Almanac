@@ -8,8 +8,13 @@
     "start": "wp-scripts start",
     "test": "node --test tests/*.test.cjs && wp-scripts test-unit-js --run",
     "check": "node --check assets/discovery.js && node --check assets/generator.js && node --check build/index.js",
-    "lint:js": "wp-scripts lint-js src",
-    "lint:css": "wp-scripts lint-style src/*.css"
+    "lint": "pnpm lint:js && pnpm lint:css && pnpm lint:php",
+    "lint:js": "wp-scripts lint-js . --max-warnings=0",
+    "lint:css": "wp-scripts lint-style \"{src,assets}/**/*.css\"",
+    "lint:php": "composer lint:syntax && composer lint",
+    "format:js": "wp-scripts format src assets tests eslint.config.cjs vitest.config.mjs",
+    "format:css": "pnpm lint:css --fix",
+    "format:php": "composer format"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",

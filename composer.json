@@ -1,0 +1,26 @@
+{
+  "name": "noma-digital/block-almanac",
+  "description": "Development tooling for the Block Almanac WordPress plugin.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require-dev": {
+    "wp-coding-standards/wpcs": "^3.4",
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.2"
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "sort-packages": true
+  },
+  "scripts": {
+    "lint": "phpcs",
+    "format": "phpcbf",
+    "lint:syntax": [
+      "@php -l block-almanac.php",
+      "@php -l includes/providers.php",
+      "@php -l includes/tokens.php",
+      "@php -l tests/integration.php"
+    ]
+  }
+}

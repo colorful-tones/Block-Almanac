@@ -67,16 +67,23 @@ The editor uses JSX modules and the default `@wordpress/scripts` build/lint conf
 
 ```sh
 pnpm install --frozen-lockfile
+composer install
 pnpm build
 pnpm test
 pnpm check
-pnpm lint:js
-pnpm lint:css
-php -l block-almanac.php
-php -l includes/tokens.php
-php -l includes/providers.php
+pnpm lint
 wp eval-file tests/integration.php
 ```
+
+### Linting and formatting
+
+- `pnpm lint` runs all three language checks without changing files.
+- `pnpm lint:js` uses WordPress's recommended ESLint/formatting rules across handwritten JavaScript/JSX, browser adapters, tests and tooling configuration—not just `src/`. `eslint.config.cjs` declares the browser bridge globals without disabling undefined-variable checks. Warnings fail the check.
+- `pnpm lint:css` uses WordPress Stylelint rules for both `src/` and `assets/`.
+- `pnpm lint:php` runs PHP syntax checks for the current PHP entry points, then PHP_CodeSniffer with the full **WordPress** standard (Core, Docs and Extra), plus closing-brace formatting. `phpcs.xml.dist` covers handwritten PHP recursively and excludes generated assets, dependencies and private planning. Production security checks stay enabled; three documented CLI-only output/exception lines in the integration test have narrow exceptions.
+- To fix formatting: `pnpm lint:js --fix` (ESLint fixes), `pnpm format:js` (WordPress formatting), `pnpm format:css` (Stylelint fixes), and `pnpm format:php` (PHPCBF). Review the diff, then rerun `pnpm lint` and tests. PHPCBF conventionally exits **1 when it successfully changes files**; 0 means no fixes were needed, while 2/3 indicate unresolved errors or failure. Do not hide those failures.
+
+`.editorconfig` supplies shared whitespace defaults. Composer installs only development tools; commit `composer.json` and `composer.lock`, never `vendor/`. No runtime Composer autoloader is required by the plugin. Do not deploy `vendor/` or `node_modules/`. Linting detects style and common mistakes, not all runtime, security or compatibility defects; keep the focused tests and real WordPress checks.
 
 Use `pnpm start` to rebuild while editing. `src/index.js` registers the block; `src/edit.jsx` coordinates inspector settings, toolbar and review/coverage dialogs. `src/catalog-summary.jsx` provides the shared native placeholder/summary; `src/coverage.jsx` provides searchable diagnostics. Review data is ephemeral and invalidated by option changes, including undo/external attribute updates. Generation and Apply never save or publish the page.
 

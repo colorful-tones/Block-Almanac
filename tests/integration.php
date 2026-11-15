@@ -1,32 +1,83 @@
 <?php
-/** Run inside the real local WordPress: wp eval-file tests/integration.php. */
-if ( ! defined( 'ABSPATH' ) ) { exit( 1 ); }
-$plugin = dirname( __DIR__ ) . '/block-almanac.php';
-if ( file_exists( $plugin ) ) { require_once $plugin; }
+/**
+ * Run inside the real local WordPress: wp eval-file tests/integration.php.
+ *
+ * @package BlockAlmanac
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit( 1 );
+}
+$almanac_plugin_file = dirname( __DIR__ ) . '/block-almanac.php';
+if ( file_exists( $almanac_plugin_file ) ) {
+	require_once $almanac_plugin_file;
+}
 $assertions = 0;
-$check = static function ( $condition, $message ) use ( &$assertions ) {
-	if ( ! $condition ) { throw new RuntimeException( $message ); }
+$check      = static function ( $condition, $message ) use ( &$assertions ) {
+	if ( ! $condition ) {
+		throw new RuntimeException( $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI assertion, not browser output.
+	}
 	++$assertions;
-	echo "PASS: {$message}\n";
+	echo "PASS: {$message}\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI assertion, not browser output.
 };
 $check( function_exists( 'BlockAlmanac\\render_catalog' ), 'Native catalog renderer exists' );
 $markup = '<!-- wp:paragraph --><p>Almanac integration specimen</p><!-- /wp:paragraph -->';
-$html = \BlockAlmanac\render_catalog( array( 'specimens' => array( array( 'id' => 'core/paragraph:default', 'name' => 'core/paragraph', 'title' => 'Paragraph', 'content' => $markup ) ), 'showTokens' => false ) );
+$html   = \BlockAlmanac\render_catalog(
+	array(
+		'specimens'  => array(
+			array(
+				'id'      => 'core/paragraph:default',
+				'name'    => 'core/paragraph',
+				'title'   => 'Paragraph',
+				'content' => $markup,
+			),
+		),
+		'showTokens' => false,
+	)
+);
 $check( str_contains( $html, 'Almanac integration specimen' ), 'Serialized paragraph renders through WordPress' );
 $check( ! str_contains( $html, 'wp-block-editor' ), 'Public rendering needs no editor UI' );
 
 $render = static function ( $content ) {
-	return \BlockAlmanac\render_catalog( array( 'specimens' => array( array( 'name' => 'core/paragraph', 'content' => $content ) ), 'showTokens' => false ) );
+	return \BlockAlmanac\render_catalog(
+		array(
+			'specimens'  => array(
+				array(
+					'name'    => 'core/paragraph',
+					'content' => $content,
+				),
+			),
+			'showTokens' => false,
+		)
+	);
 };
 $check( ! str_contains( $render( '<!-- wp:html --><script>unsafeProbe()</script><!-- /wp:html -->' ), 'unsafeProbe' ), 'Unsafe blocks are never rendered' );
 $check( ! str_contains( $render( '<!-- wp:paragraph --><p onclick="unsafeProbe()">Safe<script>unsafeProbe()</script></p><!-- /wp:paragraph -->' ), '<script' ), 'Static markup is sanitized even when stored in JSON attributes' );
 $check( ! str_contains( $render( '<!-- wp:paragraph --><p onclick="unsafeProbe()">Safe</p><!-- /wp:paragraph -->' ), 'onclick' ), 'Event-handler attributes are removed' );
 $check( ! str_contains( $render( '<!-- wp:group --><div class="wp-block-group"><!-- wp:missing/block /--><p>Should omit whole fixture</p></div><!-- /wp:group -->' ), 'Should omit whole fixture' ), 'A missing nested registration omits the entire fixture' );
 $check( ! str_contains( $render( str_repeat( 'oversized', 10000 ) ), 'oversized' ), 'Oversized fixture payloads are refused' );
-$check( is_string( \BlockAlmanac\render_catalog( array( 'specimens' => 'malformed', 'showTokens' => false ) ) ), 'Malformed attributes fail safely' );
+$check(
+	is_string(
+		\BlockAlmanac\render_catalog(
+			array(
+				'specimens'  => 'malformed',
+				'showTokens' => false,
+			)
+		)
+	),
+	'Malformed attributes fail safely'
+);
 $check( ! str_contains( $render( '<!-- wp:block-almanac/catalog /-->' ), 'ba-specimen' ), 'Recursive catalog blocks are refused' );
 $calls = 0;
-register_block_type( 'almanac-test/unsafe', array( 'render_callback' => static function () use ( &$calls ) { ++$calls; return 'unsafe'; } ) );
+register_block_type(
+	'almanac-test/unsafe',
+	array(
+		'render_callback' => static function () use ( &$calls ) {
+			++$calls;
+			return 'unsafe';
+		},
+	)
+);
 $render( '<!-- wp:almanac-test/unsafe /-->' );
 $check( 0 === $calls, 'Unsupported dynamic callbacks are not executed' );
 unregister_block_type( 'almanac-test/unsafe' );
@@ -34,18 +85,24 @@ unregister_block_type( 'almanac-test/unsafe' );
 // A request-local oEmbed short circuit proves the real Cover callback path
 // without contacting a provider, even while this regression is red.
 $oembed_calls = 0;
-$oembed_probe = static function () use ( &$oembed_calls ) { ++$oembed_calls; return '<iframe src="https://www.youtube.com/embed/almanac-probe"></iframe>'; };
+$oembed_probe = static function () use ( &$oembed_calls ) {
+	++$oembed_calls;
+	return '<iframe src="https://www.youtube.com/embed/almanac-probe"></iframe>';
+};
 add_filter( 'pre_oembed_result', $oembed_probe );
 try {
 	$embed_cover = '<!-- wp:cover {"backgroundType":"embed-video","url":"https://www.youtube.com/watch?v=almanac-probe"} --><div class="wp-block-cover"><figure class="wp-block-embed">Cover probe</figure></div><!-- /wp:cover -->';
 	do_blocks( $embed_cover );
 	$check( 1 === $oembed_calls, 'Control: native Cover invokes the request-local oEmbed probe' );
-	$oembed_calls = 0;
+	$oembed_calls   = 0;
 	$rejected_cover = $render( $embed_cover );
 	$check( 0 === $oembed_calls, 'Embedded-video Cover is rejected before oEmbed callbacks' );
 	$check( ! str_contains( $rejected_cover, 'ba-specimen' ), 'Non-inert Cover omits the entire fixture' );
 	$render_calls = 0;
-	$render_probe = static function ( $pre_render ) use ( &$render_calls ) { ++$render_calls; return $pre_render; };
+	$render_probe = static function ( $pre_render ) use ( &$render_calls ) {
+		++$render_calls;
+		return $pre_render;
+	};
 	add_filter( 'pre_render_block', $render_probe );
 	try {
 		foreach ( array(
@@ -54,18 +111,27 @@ try {
 			array( 'backgroundType' => 'unknown' ),
 			array( 'backgroundType' => null ),
 			array( 'useFeaturedImage' => true ),
-			array( 'backgroundType' => 'image', 'useFeaturedImage' => true ),
+			array(
+				'backgroundType'   => 'image',
+				'useFeaturedImage' => true,
+			),
 		) as $cover_attrs ) {
 			$render_calls = 0;
 			$unsafe_cover = '<!-- wp:cover ' . wp_json_encode( $cover_attrs ) . ' --><div class="wp-block-cover">Cover probe</div><!-- /wp:cover -->';
-			$fixture = '<!-- wp:group --><div class="wp-block-group">' . $markup . $unsafe_cover . '</div><!-- /wp:group -->';
-			$rejected = $render( $fixture );
+			$fixture      = '<!-- wp:group --><div class="wp-block-group">' . $markup . $unsafe_cover . '</div><!-- /wp:group -->';
+			$rejected     = $render( $fixture );
 			$check( 0 === $render_calls && ! str_contains( $rejected, 'ba-specimen' ), 'Nested non-inert Cover rejects the entire fixture before sibling callbacks: ' . wp_json_encode( $cover_attrs ) );
 		}
 	} finally {
 		remove_filter( 'pre_render_block', $render_probe );
 	}
-	foreach ( array( array(), array( 'backgroundType' => 'image', 'useFeaturedImage' => false ) ) as $cover_attrs ) {
+	foreach ( array(
+		array(),
+		array(
+			'backgroundType'   => 'image',
+			'useFeaturedImage' => false,
+		),
+	) as $cover_attrs ) {
 		$safe_cover = '<!-- wp:cover ' . wp_json_encode( (object) $cover_attrs ) . ' --><div class="wp-block-cover">Inert Cover probe</div><!-- /wp:cover -->';
 		$check( str_contains( $render( $safe_cover ), 'Inert Cover probe' ) && 0 === $oembed_calls, 'Inert image Cover remains renderable: ' . wp_json_encode( (object) $cover_attrs ) );
 	}
@@ -74,15 +140,44 @@ try {
 }
 
 $check( function_exists( 'BlockAlmanac\\token_groups' ), 'Token normalization exists' );
-$groups = \BlockAlmanac\token_groups( array( 'color' => array( 'defaultPalette' => false, 'palette' => array( 'default' => array( array( 'slug' => 'red', 'name' => 'Default red', 'color' => '#f00' ) ), 'theme' => array( array( 'slug' => 'brand', 'name' => 'Brand', 'color' => '#123456' ) ) ) ) ) );
+$groups = \BlockAlmanac\token_groups(
+	array(
+		'color' => array(
+			'defaultPalette' => false,
+			'palette'        => array(
+				'default' => array(
+					array(
+						'slug'  => 'red',
+						'name'  => 'Default red',
+						'color' => '#f00',
+					),
+				),
+				'theme'   => array(
+					array(
+						'slug'  => 'brand',
+						'name'  => 'Brand',
+						'color' => '#123456',
+					),
+				),
+			),
+		),
+	)
+);
 $check( 1 === count( $groups['color'] ) && 'brand' === $groups['color'][0]['slug'], 'Disabled core defaults are not presented as theme tokens' );
-$with_tokens = \BlockAlmanac\render_catalog( array( 'specimens' => array(), 'showTokens' => true ) );
+$with_tokens = \BlockAlmanac\render_catalog(
+	array(
+		'specimens'  => array(),
+		'showTokens' => true,
+	)
+);
 $check( str_contains( $with_tokens, 'ba-foundations' ), 'Live token specimens render without a block snapshot' );
 $aligned = do_blocks( '<!-- wp:block-almanac/catalog {"align":"wide","showTokens":false} /-->' );
 $check( str_contains( $aligned, 'alignwide' ), 'Catalog honors native block alignment support' );
 
 $deep = $markup;
-for ( $i = 0; $i < 12; ++$i ) { $deep = '<!-- wp:group --><div class="wp-block-group">' . $deep . '</div><!-- /wp:group -->'; }
+for ( $i = 0; $i < 12; ++$i ) {
+	$deep = '<!-- wp:group --><div class="wp-block-group">' . $deep . '</div><!-- /wp:group -->';
+}
 $check( str_contains( $render( $deep ), 'Almanac integration specimen' ), 'A leaf at depth 12 matches the editor fixture limit' );
 $check( ! str_contains( $render( '<!-- wp:group --><div class="wp-block-group">' . $deep . '</div><!-- /wp:group -->' ), 'ba-specimen' ), 'A leaf beyond depth 12 is rejected' );
 $check( str_contains( $render( str_repeat( $markup, 64 ) ), 'Almanac integration specimen' ), 'One shared fixture budget accepts 64 top-level nodes' );
@@ -92,17 +187,32 @@ $check( str_contains( $render( $serialized_paragraphs ), 'Almanac integration sp
 $check( ! str_contains( $render( $serialized_paragraphs . "\n\n" . $markup ), 'ba-specimen' ), 'Serializer-separated 65-block fixtures remain rejected' );
 // One request-local provider exercises the admission boundary, not a second fixture library.
 $provider_calls = 0;
-$provider_name = 'almanac-test/provider';
-register_block_type( $provider_name, array(
-	'attributes' => array( 'message' => array( 'type' => 'string', 'enum' => array( 'Approved provider' ) ) ),
-	'render_callback' => static function ( $attrs ) use ( &$provider_calls ) { ++$provider_calls; return '<p>' . esc_html( $attrs['message'] ) . '</p>'; },
-) );
+$provider_name  = 'almanac-test/provider';
+register_block_type(
+	$provider_name,
+	array(
+		'attributes'      => array(
+			'message' => array(
+				'type' => 'string',
+				'enum' => array( 'Approved provider' ),
+			),
+		),
+		'render_callback' => static function ( $attrs ) use ( &$provider_calls ) {
+			++$provider_calls;
+			return '<p>' . esc_html( $attrs['message'] ) . '</p>';
+		},
+	)
+);
 $provider_content = '<!-- wp:almanac-test/provider {"message":"Approved provider"} /-->';
-$provider_filter = static function ( $providers ) use ( $provider_name ) {
-	$providers[ $provider_name ] = array( 'type' => 'native', 'attributes' => array( 'message' => 'Approved provider' ), 'validate_attributes' => static fn( $attrs ) => 'Approved provider' === ( $attrs['message'] ?? null ) );
+$provider_filter  = static function ( $providers ) use ( $provider_name ) {
+	$providers[ $provider_name ] = array(
+		'type'                => 'native',
+		'attributes'          => array( 'message' => 'Approved provider' ),
+		'validate_attributes' => static fn( $attrs ) => 'Approved provider' === ( $attrs['message'] ?? null ),
+	);
 	return $providers;
 };
-$deny_provider = static fn( $enabled, $name ) => 'almanac-test/provider' === $name ? false : $enabled;
+$deny_provider    = static fn( $enabled, $name ) => 'almanac-test/provider' === $name ? false : $enabled;
 try {
 	$render( $provider_content );
 	$check( 0 === $provider_calls, 'Registered custom blocks require explicit provider approval' );
@@ -124,4 +234,4 @@ try {
 	remove_filter( 'block_almanac_specimen_providers', $provider_filter );
 	unregister_block_type( $provider_name );
 }
-echo "Passed {$assertions} integration assertions.\n";
+echo "Passed {$assertions} integration assertions.\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI summary, not browser output.

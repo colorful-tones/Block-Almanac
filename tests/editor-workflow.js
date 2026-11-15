@@ -3,7 +3,9 @@ window.runBlockAlmanacEditorChecks = function () {
 	const checks = [];
 	function check( condition, label ) {
 		checks.push( { label, pass: !! condition } );
-		if ( ! condition ) throw new Error( label );
+		if ( ! condition ) {
+			throw new Error( label );
+		}
 	}
 	const options = { includeStyles: true, includeVariations: true };
 	const generated = BlockAlmanacEditor.generate( options );

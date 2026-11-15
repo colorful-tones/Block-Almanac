@@ -1,0 +1,6 @@
+.ai/
+build/
+node_modules/
+vendor/
+pnpm-lock.yaml
+composer.lock

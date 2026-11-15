@@ -1,16 +1,88 @@
 /* Catalog chrome is scoped; native specimen descendants are never reset. */
-.block-almanac { --ba-line: color-mix(in srgb, currentColor 20%, transparent); box-sizing: border-box; max-width: var(--wp--style--global--wide-size, 1400px); margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
-.block-almanac .ba-heading { margin-block: 1.5em .75em; }
-.block-almanac .ba-specimen { border-block-start: 1px solid var(--ba-line); padding-block: 1.5rem 2rem; }
-.block-almanac .ba-label { font: 600 .8125rem/1.5 system-ui, sans-serif; letter-spacing: .02em; }
-.block-almanac .ba-label code { display: inline-block; margin-inline-start: .5em; font-size: .75rem; font-weight: 400; opacity: .7; }
-.block-almanac .ba-preview { margin-block-start: 1.5rem; overflow-x: auto; }
-.block-almanac .ba-token-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 1.25rem; margin-block: 1rem 2rem; }
-.block-almanac .ba-token { min-width: 0; }
-.block-almanac .ba-token > code, .block-almanac .ba-token > small { display: block; overflow-wrap: anywhere; font-size: .75rem; }
-.block-almanac .ba-token-sample { min-height: 3rem; margin-block: .75rem; border: 1px solid var(--ba-line); border-radius: 4px; }
-.block-almanac .ba-token-sample--font-size { overflow-wrap: anywhere; line-height: 1.1; }
-.block-almanac .ba-token-sample--spacing { max-width: 100%; background: currentColor; opacity: .65; min-height: 1rem; }
-.block-almanac .ba-token-sample--shadow { width: 65%; margin: 1.5rem; }
-.block-almanac .ba-token-family > summary { cursor: pointer; padding-block: .6rem; border-block-end: 1px solid var(--ba-line); }
-.block-almanac .ba-token-family > pre { overflow: auto; max-height: 30rem; }
+.block-almanac {
+	--ba-line: color-mix(in srgb, currentcolor 20%, transparent);
+	box-sizing: border-box;
+	max-width: var(--wp--style--global--wide-size, 1400px);
+	margin-inline: auto;
+	padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.block-almanac .ba-heading {
+	margin-block: 1.5em 0.75em;
+}
+
+.block-almanac .ba-specimen {
+	border-block-start: 1px solid var(--ba-line);
+	padding-block: 1.5rem 2rem;
+}
+
+.block-almanac .ba-label {
+	font: 600 0.8125rem/1.5 system-ui, sans-serif;
+	letter-spacing: 0.02em;
+}
+
+.block-almanac .ba-label code {
+	display: inline-block;
+	margin-inline-start: 0.5em;
+	font-size: 0.75rem;
+	font-weight: 400;
+	opacity: 0.7;
+}
+
+.block-almanac .ba-preview {
+	margin-block-start: 1.5rem;
+	overflow-x: auto;
+}
+
+.block-almanac .ba-token-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+	gap: 1.25rem;
+	margin-block: 1rem 2rem;
+}
+
+.block-almanac .ba-token {
+	min-width: 0;
+}
+
+.block-almanac .ba-token > code,
+.block-almanac .ba-token > small {
+	display: block;
+	overflow-wrap: anywhere;
+	font-size: 0.75rem;
+}
+
+.block-almanac .ba-token-sample {
+	min-height: 3rem;
+	margin-block: 0.75rem;
+	border: 1px solid var(--ba-line);
+	border-radius: 4px;
+}
+
+.block-almanac .ba-token-sample--font-size {
+	overflow-wrap: anywhere;
+	line-height: 1.1;
+}
+
+.block-almanac .ba-token-sample--spacing {
+	max-width: 100%;
+	background: currentcolor;
+	opacity: 0.65;
+	min-height: 1rem;
+}
+
+.block-almanac .ba-token-sample--shadow {
+	width: 65%;
+	margin: 1.5rem;
+}
+
+.block-almanac .ba-token-family > summary {
+	cursor: pointer;
+	padding-block: 0.6rem;
+	border-block-end: 1px solid var(--ba-line);
+}
+
+.block-almanac .ba-token-family > pre {
+	overflow: auto;
+	max-height: 30rem;
+}

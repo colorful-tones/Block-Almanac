@@ -1,4 +1,7 @@
 .ai
 .ai/
 node_modules/
+vendor/
+.phpcs-cache
+.eslintcache
 .DS_Store
