@@ -30,7 +30,7 @@ export default function Coverage( { rows } ) {
 					.join( ' · ' ) }
 			</p>
 			<TextControl
-				label={ __( 'Search blocks', 'block-almanac' ) }
+				label={ __( 'Search blocks and patterns', 'block-almanac' ) }
 				type="search"
 				value={ search }
 				onChange={ setSearch }
@@ -39,10 +39,10 @@ export default function Coverage( { rows } ) {
 			/>
 			<p role="status">
 				{ sprintf(
-					/* translators: 1: Matching count, 2: Total discovered block types. */
+					/* translators: 1: Matching count, 2: Total discovered blocks and opted-in patterns. */
 					_n(
-						'%1$d of %2$d block type',
-						'%1$d of %2$d block types',
+						'%1$d of %2$d item',
+						'%1$d of %2$d items',
 						rows.length,
 						'block-almanac'
 					),
@@ -64,7 +64,7 @@ export default function Coverage( { rows } ) {
 					) ) }
 				</ul>
 			) : (
-				<p>{ __( 'No blocks match your search.', 'block-almanac' ) }</p>
+				<p>{ __( 'No items match your search.', 'block-almanac' ) }</p>
 			) }
 		</>
 	);

@@ -19,6 +19,7 @@
     "lint:syntax": [
       "@php -l block-almanac.php",
       "@php -l includes/providers.php",
+      "@php -l includes/patterns.php",
       "@php -l includes/tokens.php",
       "@php -l tests/integration.php"
     ]

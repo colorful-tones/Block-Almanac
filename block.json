@@ -16,6 +16,6 @@
   },
   "supports": { "html": false, "align": ["wide", "full"], "multiple": false },
   "editorScript": "block-almanac-editor",
-  "editorStyle": "file:./build/index.css",
+  "editorStyle": "block-almanac-editor-style",
   "style": "block-almanac-style"
 }

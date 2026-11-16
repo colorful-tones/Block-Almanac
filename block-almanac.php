@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/includes/tokens.php';
 require_once __DIR__ . '/includes/providers.php';
+require_once __DIR__ . '/includes/patterns.php';
 
 /**
  * Load only the editor adapter in wp-admin; front-end specimens use native assets.
@@ -29,7 +30,7 @@ require_once __DIR__ . '/includes/providers.php';
 function register_catalog() {
 	$url = plugin_dir_url( __FILE__ );
 	wp_register_script( 'block-almanac-discovery', $url . 'assets/discovery.js', array(), filemtime( __DIR__ . '/assets/discovery.js' ), true );
-	wp_register_script( 'block-almanac-generator', $url . 'assets/generator.js', array( 'block-almanac-discovery', 'wp-blocks', 'wp-data', 'wp-block-editor', 'wp-editor', 'wp-preferences' ), filemtime( __DIR__ . '/assets/generator.js' ), true );
+	wp_register_script( 'block-almanac-generator', $url . 'assets/generator.js', array( 'block-almanac-discovery', 'wp-blocks', 'wp-data', 'wp-block-editor', 'wp-editor', 'wp-preferences', 'wp-core-data' ), filemtime( __DIR__ . '/assets/generator.js' ), true );
 
 	wp_add_inline_script(
 		'block-almanac-generator',
@@ -44,6 +45,8 @@ function register_catalog() {
 	$editor_asset = require __DIR__ . '/build/index.asset.php';
 	wp_register_script( 'block-almanac-editor', $url . 'build/index.js', array_merge( array( 'block-almanac-generator' ), $editor_asset['dependencies'] ), $editor_asset['version'], true );
 	wp_register_style( 'block-almanac-style', $url . 'assets/style.css', array(), filemtime( __DIR__ . '/assets/style.css' ) );
+	wp_register_style( 'block-almanac-editor-style', $url . 'build/index.css', array( 'wp-components' ), filemtime( __DIR__ . '/build/index.css' ) );
+	wp_style_add_data( 'block-almanac-editor-style', 'rtl', 'replace' );
 	register_block_type( __DIR__, array( 'render_callback' => __NAMESPACE__ . '\\render_catalog' ) );
 }
 add_action( 'init', __NAMESPACE__ . '\\register_catalog', 20 );
@@ -119,11 +122,15 @@ function sanitize_tree( $blocks, &$remaining, $depth = 0, $policy = null, $ances
 		if ( ! block_enabled( $name, $policy['context'] ) || ( ! $core && ( ! $provider || ! provider_available( $name, $provider, $policy['context'] ) ) ) ) {
 			return false;
 		}
-		$type = \WP_Block_Type_Registry::get_instance()->get_registered( $name );
-		if ( ! $core && ! empty( $type->parent ) && ! in_array( end( $ancestors ), $type->parent, true ) ) {
+		$type        = \WP_Block_Type_Registry::get_instance()->get_registered( $name );
+		$composition = ! empty( $policy['composition'] );
+		if ( $composition && ( isset( $block['attrs']['metadata']['bindings'] ) || array_key_exists( 'ref', $block['attrs'] ) || ! empty( $block['attrs']['anchor'] ) ) ) {
 			return false;
 		}
-		if ( ! $core && ! empty( $type->ancestor ) && ! array_intersect( $type->ancestor, $ancestors ) ) {
+		if ( ( ! $core || $composition ) && ! empty( $type->parent ) && ! in_array( end( $ancestors ), $type->parent, true ) ) {
+			return false;
+		}
+		if ( ( ! $core || $composition ) && ! empty( $type->ancestor ) && ! array_intersect( $type->ancestor, $ancestors ) ) {
 			return false;
 		}
 		// Cover's renderer can fetch oEmbeds or site featured images. Only its
@@ -176,15 +183,24 @@ function render_catalog( $attributes ) {
 		if ( ! is_array( $specimens ) ) {
 			$specimens = array();
 		}
-		$budget  = 1000000;
-		$context = policy_context( 'render' );
-		$policy  = array(
+		$budget   = 1000000;
+		$context  = policy_context( 'render' );
+		$policy   = array(
 			'context'   => $context,
 			'providers' => specimen_providers( $context ),
 		);
+		$patterns = selected_patterns( $context );
 		foreach ( array_slice( $specimens, 0, 120 ) as $specimen ) {
 			if ( ! is_array( $specimen ) || ! is_string( $specimen['content'] ?? null ) ) {
 				continue;
+			}
+			$fixture_policy                = $policy;
+			$fixture_policy['composition'] = array_key_exists( 'source', $specimen );
+			if ( $fixture_policy['composition'] ) {
+				$source = $specimen['source'];
+				if ( ! is_array( $source ) || 'pattern' !== ( $source['kind'] ?? null ) || ! is_string( $source['name'] ?? null ) || ! in_array( $source['name'], $patterns, true ) || ! \WP_Block_Patterns_Registry::get_instance()->is_registered( $source['name'] ) ) {
+					continue;
+				}
 			}
 			$content = $specimen['content'];
 			$budget -= strlen( $content );
@@ -192,7 +208,7 @@ function render_catalog( $attributes ) {
 				continue;
 			}
 			$remaining = 64;
-			$tree      = sanitize_tree( parse_blocks( $content ), $remaining, 0, $policy );
+			$tree      = sanitize_tree( parse_blocks( $content ), $remaining, 0, $fixture_policy );
 			if ( false === $tree || empty( $tree ) ) {
 				continue;
 			}

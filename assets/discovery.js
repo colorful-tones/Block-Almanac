@@ -51,7 +51,7 @@
 		}
 		if (
 			nested &&
-			! policy.safe.includes( type.name ) &&
+			( policy.composition || ! policy.safe.includes( type.name ) ) &&
 			type.parent?.length &&
 			! type.parent.includes( ancestors.at( -1 ) )
 		) {
@@ -59,7 +59,7 @@
 		}
 		if (
 			nested &&
-			! policy.safe.includes( type.name ) &&
+			( policy.composition || ! policy.safe.includes( type.name ) ) &&
 			type.ancestor?.length &&
 			! type.ancestor.some( ( name ) => ancestors.includes( name ) )
 		) {
@@ -107,6 +107,34 @@
 				.map( ( item ) => item.id ),
 		};
 	}
+	function patternEligibility( source, catalog, postType ) {
+		if ( source.status !== 'candidate' ) {
+			return source.status;
+		}
+		if ( ! Array.isArray( catalog ) ) {
+			return 'pattern-catalog-unavailable';
+		}
+		const pattern = catalog.find( ( item ) => item.name === source.name );
+		if ( ! pattern ) {
+			return 'pattern-unavailable';
+		}
+		if ( pattern.inserter === false ) {
+			return 'pattern-hidden';
+		}
+		if (
+			pattern.postTypes &&
+			( ! Array.isArray( pattern.postTypes ) ||
+				! pattern.postTypes.includes( postType ) )
+		) {
+			return 'pattern-disallowed';
+		}
+		if ( pattern.templateTypes?.length ) {
+			return 'pattern-needs-context';
+		}
+		return pattern.content === source.content
+			? 'candidate'
+			: 'pattern-source-changed';
+	}
 	function withinLimits( tree ) {
 		let count = 0;
 		function visit( nodes, depth ) {
@@ -122,6 +150,7 @@
 	return {
 		classify,
 		eligibility,
+		patternEligibility,
 		diff,
 		withinLimits,
 	};

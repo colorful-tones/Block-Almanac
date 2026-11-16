@@ -35,6 +35,7 @@ const attributes = {
 afterEach( () => {
 	delete window.BlockAlmanacEditor;
 	delete window.BlockAlmanacDiscovery;
+	delete window.wp;
 } );
 
 test( 'generation reviews changes and warnings before applying the snapshot', () => {
@@ -166,23 +167,82 @@ test( 'coverage search filters the saved inventory without editing it', () => {
 	);
 	fireEvent.click( screen.getByRole( 'button', { name: 'View coverage' } ) );
 	for ( const value of [ 'CUSTOM/CARD', 'unsupported', 'provider' ] ) {
-		fireEvent.change( screen.getByLabelText( 'Search blocks' ), {
-			target: { value },
-		} );
+		fireEvent.change(
+			screen.getByLabelText( 'Search blocks and patterns' ),
+			{
+				target: { value },
+			}
+		);
 		expect( screen.getByText( 'custom/card' ) ).toBeTruthy();
 		expect( screen.queryByText( 'core/paragraph' ) ).toBeNull();
 	}
-	fireEvent.change( screen.getByLabelText( 'Search blocks' ), {
+	fireEvent.change( screen.getByLabelText( 'Search blocks and patterns' ), {
 		target: { value: 'no-match' },
 	} );
 	expect( screen.queryByText( 'custom/card' ) ).toBeNull();
-	fireEvent.change( screen.getByLabelText( 'Search blocks' ), {
+	fireEvent.change( screen.getByLabelText( 'Search blocks and patterns' ), {
 		target: { value: '' },
 	} );
 	expect( screen.getByText( 'core/paragraph' ) ).toBeTruthy();
 	expect( screen.getByText( 'custom/card' ) ).toBeTruthy();
 	expect( setAttributes ).not.toHaveBeenCalled();
 } );
+
+test.each( [ 'pattern-catalog-unavailable', 'pattern-source-changed' ] )(
+	'unresolved pattern %s protects the snapshot and offers the appropriate next step',
+	async ( status ) => {
+		const setAttributes = vi.fn();
+		const openPatterns = vi.fn( () => {
+			expect( screen.queryByRole( 'dialog' ) ).toBeNull();
+		} );
+		window.wp = {
+			data: { dispatch: () => ( { setIsInserterOpened: openPatterns } ) },
+		};
+		window.BlockAlmanacEditor = {
+			generate: vi.fn( () => ( {
+				specimens: [],
+				coverage: [ { name: 'pattern:theme/cta', status } ],
+			} ) ),
+		};
+		window.BlockAlmanacDiscovery = {
+			diff: () => ( {
+				added: [],
+				removed: [ 'pattern:theme/cta' ],
+				changed: [],
+			} ),
+		};
+		render(
+			<Edit
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				clientId="catalog"
+			/>
+		);
+		fireEvent.click(
+			screen.getByText( 'Generate showcase', { selector: 'button' } )
+		);
+		const apply = screen.getByRole( 'button', { name: 'Apply showcase' } );
+		expect( apply.disabled ).toBe( true );
+		fireEvent.click( apply );
+		expect( setAttributes ).not.toHaveBeenCalled();
+		const patternsButton = screen.queryByRole( 'button', {
+			name: 'Open Patterns',
+		} );
+		expect( Boolean( patternsButton ) ).toBe(
+			status === 'pattern-catalog-unavailable'
+		);
+		if ( ! patternsButton ) {
+			return;
+		}
+		fireEvent.click( patternsButton );
+		await waitFor( () =>
+			expect( openPatterns ).toHaveBeenCalledWith( { tab: 'patterns' } )
+		);
+		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
+		expect( window.BlockAlmanacEditor.generate ).toHaveBeenCalledTimes( 1 );
+		expect( setAttributes ).not.toHaveBeenCalled();
+	}
+);
 
 test( 'availability changes before Apply require a fresh review without editing content', () => {
 	let current = {

@@ -24,17 +24,40 @@
 			);
 		}
 		const attrs = { ...block.attributes };
+		if (
+			policy.composition &&
+			( block.isValid === false ||
+				attrs.metadata?.bindings ||
+				Object.hasOwn( attrs, 'ref' ) ||
+				attrs.anchor ||
+				( block.name === 'core/cover' &&
+					( ( Object.hasOwn( attrs, 'backgroundType' ) &&
+						attrs.backgroundType !== 'image' ) ||
+						( Object.hasOwn( attrs, 'useFeaturedImage' ) &&
+							attrs.useFeaturedImage !== false ) ) ) )
+		) {
+			throw Object.assign(
+				new Error( 'Pattern needs a self-contained fixture' ),
+				{
+					code: 'unsupported-pattern-dependency',
+				}
+			);
+		}
 		delete attrs.metadata;
 		delete attrs.ref;
 		delete attrs.anchor;
 		// Keep structural spacing/layout, but let theme typography and colors show through.
-		if ( config.safe.includes( block.name ) && attrs.style ) {
+		if (
+			! policy.composition &&
+			config.safe.includes( block.name ) &&
+			attrs.style
+		) {
 			attrs.style = { ...attrs.style };
 			[ 'color', 'typography', 'border', 'shadow' ].forEach(
 				( key ) => delete attrs.style[ key ]
 			);
 		}
-		if ( config.safe.includes( block.name ) ) {
+		if ( ! policy.composition && config.safe.includes( block.name ) ) {
 			[
 				'backgroundColor',
 				'textColor',
@@ -46,6 +69,7 @@
 			].forEach( ( key ) => delete attrs[ key ] );
 		}
 		if (
+			! policy.composition &&
 			[ 'core/image', 'core/cover', 'core/media-text' ].includes(
 				block.name
 			)
@@ -60,7 +84,7 @@
 				attrs.alt = 'Block Almanac landscape specimen';
 			}
 		}
-		if ( block.name === 'core/cover' ) {
+		if ( ! policy.composition && block.name === 'core/cover' ) {
 			attrs.backgroundType = 'image';
 			attrs.useFeaturedImage = false;
 			delete attrs.poster;
@@ -178,7 +202,7 @@
 		const specimens = [];
 		const represented = new Set();
 		let budget = 1000000;
-		function add( id, name, title, category, tree ) {
+		function add( id, name, title, category, tree, source = null ) {
 			if ( ! tree.length ) {
 				return false;
 			}
@@ -192,7 +216,12 @@
 			}
 			const count = { value: 0 };
 			const normalized = tree.map( ( block ) =>
-				normalize( block, 0, count, policy )
+				normalize(
+					block,
+					0,
+					count,
+					source ? { ...policy, composition: true } : policy
+				)
 			);
 			const content = blocks.serialize( normalized );
 			const bytes = new TextEncoder().encode( content ).length;
@@ -206,7 +235,11 @@
 				);
 			}
 			budget -= bytes;
-			specimens.push( { id, name, title, category, content } );
+			const specimen = { id, name, title, category, content };
+			if ( source ) {
+				specimen.source = source;
+			}
+			specimens.push( specimen );
 			function collect( block ) {
 				represented.add( block.name );
 				block.innerBlocks.forEach( collect );
@@ -323,6 +356,54 @@
 				}
 			}
 		} );
+		// Read only an already-resolved registered catalog. Do not initiate remote/user-pattern discovery.
+		if ( integration.patterns?.length ) {
+			const core = wp.data.select( 'core' );
+			const cached = core?.hasFinishedResolution?.(
+				'getBlockPatterns',
+				[]
+			)
+				? core.getBlockPatterns?.()
+				: null;
+			const legacy = settings.__experimentalBlockPatterns || [];
+			const catalog =
+				cached || legacy.length
+					? [ ...legacy, ...( cached || [] ) ]
+					: null;
+			const postType = wp.data
+				.select( 'core/editor' )
+				?.getCurrentPostType?.();
+			integration.patterns.forEach( ( source ) => {
+				const row = {
+					name: 'pattern:' + source.name,
+					title: 'Pattern · ' + source.title,
+					category: 'patterns',
+					status: BlockAlmanacDiscovery.patternEligibility(
+						source,
+						catalog,
+						postType
+					),
+				};
+				coverage.push( row );
+				if ( row.status !== 'candidate' ) {
+					return;
+				}
+				try {
+					row.status = add(
+						row.name,
+						row.name,
+						row.title,
+						row.category,
+						blocks.parse( source.content ),
+						{ kind: 'pattern', name: source.name }
+					)
+						? 'previewed'
+						: 'needs-fixture';
+				} catch ( error ) {
+					row.status = error.code || 'needs-fixture';
+				}
+			} );
+		}
 		coverage.forEach( ( row ) => {
 			if (
 				row.status === 'needs-context' &&

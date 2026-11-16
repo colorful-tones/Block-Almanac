@@ -9,3 +9,9 @@
 .ba-coverage code {
 	overflow-wrap: anywhere;
 }
+
+.ba-review .ba-pattern-warning {
+	border-inline-start: 4px solid #b77900;
+	background-color: #fff4ce;
+	color: #2e1900;
+}

@@ -35,6 +35,28 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const [ review, dispatch ] = useReducer( reviewReducer, null );
 	const [ error, setError ] = useState( '' );
 	const [ coverageOpen, setCoverageOpen ] = useState( false );
+	const [ patternsRequested, setPatternsRequested ] = useState( false );
+	useEffect( () => {
+		if ( ! patternsRequested ) {
+			return;
+		}
+		setPatternsRequested( false );
+		try {
+			const editor = window.wp?.data?.dispatch?.( 'core/editor' );
+			if ( typeof editor?.setIsInserterOpened !== 'function' ) {
+				throw new Error( 'Pattern navigation unavailable' );
+			}
+			editor.setIsInserterOpened( { tab: 'patterns' } );
+			setError( '' );
+		} catch {
+			setError(
+				__(
+					'Could not open Patterns automatically. Open Block Inserter → Patterns, then refresh your showcase. Your saved showcase has not changed.',
+					'block-almanac'
+				)
+			);
+		}
+	}, [ patternsRequested ] );
 	const saved = attributes.specimens || [];
 	const signature = JSON.stringify(
 		options.map( ( [ key ] ) => attributes[ key ] )
@@ -43,6 +65,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		dispatch( { type: 'options' } );
 	}, [ signature ] );
 	const pending = review?.options === signature ? review.pending : null;
+	const unresolvedPatterns = pending?.coverage.some( ( row ) =>
+		[ 'pattern-catalog-unavailable', 'pattern-source-changed' ].includes(
+			row.status
+		)
+	);
+	const patternsNeedLoading = pending?.coverage.some(
+		( row ) => row.status === 'pattern-catalog-unavailable'
+	);
 	const changes = pending
 		? window.BlockAlmanacDiscovery.diff( saved, pending.specimens )
 		: null;
@@ -75,7 +105,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	}
 
 	function apply() {
-		if ( ! pending ) {
+		if ( ! pending || unresolvedPatterns ) {
 			return;
 		}
 		try {
@@ -190,6 +220,36 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							pending.specimens.length
 						) }
 					</p>
+					{ unresolvedPatterns && (
+						<Notice
+							status="warning"
+							isDismissible={ false }
+							className="ba-pattern-warning"
+						>
+							<p>
+								{ patternsNeedLoading
+									? __(
+											'WordPress hasn’t loaded its pattern list yet. Open Patterns to load it, then refresh your showcase. Your saved showcase hasn’t changed.',
+											'block-almanac'
+										)
+									: __(
+											'An opted-in pattern definition has changed. Reload the editor, then generate again. Apply is disabled to protect your saved snapshot.',
+											'block-almanac'
+										) }
+							</p>
+							{ patternsNeedLoading && (
+								<Button
+									variant="secondary"
+									onClick={ () => {
+										dispatch( { type: 'options' } );
+										setPatternsRequested( true );
+									} }
+								>
+									{ __( 'Open Patterns', 'block-almanac' ) }
+								</Button>
+							) }
+						</Notice>
+					) }
 					{ ! changes.added.length &&
 						! changes.removed.length &&
 						! changes.changed.length && (
@@ -234,7 +294,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						) }
 					</p>
 					<div className="ba-review-actions">
-						<Button variant="primary" onClick={ apply }>
+						<Button
+							variant="primary"
+							onClick={ apply }
+							disabled={ unresolvedPatterns }
+						>
 							{ __( 'Apply showcase', 'block-almanac' ) }
 						</Button>
 						<Button

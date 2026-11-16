@@ -21,10 +21,10 @@ export default function CatalogSummary( {
 			) +
 			' · ' +
 			sprintf(
-				/* translators: %d: Number of discovered block types. */
+				/* translators: %d: Number of discovered blocks and opted-in patterns. */
 				_n(
-					'%d discovered block type',
-					'%d discovered block types',
+					'%d discovered item',
+					'%d discovered items',
 					coverageCount,
 					'block-almanac'
 				),

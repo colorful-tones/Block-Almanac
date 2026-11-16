@@ -119,6 +119,12 @@ test( 'provider approval never bypasses governance, including required descendan
 		'candidate'
 	);
 	assert.equal(
+		eligibility( child, { ...policy, composition: true }, true, [
+			'core/group',
+		] ),
+		'needs-context'
+	);
+	assert.equal(
 		eligibility(
 			{ ...type, parent: [ 'custom/container' ] },
 			policy,
@@ -151,6 +157,57 @@ test( 'refresh diffs are stable and never mutate the saved snapshot', () => {
 		removed: [],
 		changed: [],
 	} );
+} );
+
+test( 'pattern selection requires a matching available cached source without substituting content', () => {
+	const { patternEligibility } = require( enginePath );
+	const source = {
+		name: 'theme/cta',
+		status: 'candidate',
+		content: 'Approved snapshot',
+	};
+	const catalog = [ { ...source } ];
+	assert.equal( patternEligibility( source, catalog, 'page' ), 'candidate' );
+	assert.equal(
+		patternEligibility( source, null, 'page' ),
+		'pattern-catalog-unavailable'
+	);
+	assert.equal(
+		patternEligibility( source, [], 'page' ),
+		'pattern-unavailable'
+	);
+	for ( const [ metadata, status ] of [
+		[ { inserter: false }, 'pattern-hidden' ],
+		[ { postTypes: [] }, 'pattern-disallowed' ],
+		[ { postTypes: [ 'post' ] }, 'pattern-disallowed' ],
+		[ { templateTypes: [ 'single' ] }, 'pattern-needs-context' ],
+		[ { content: 'Different client content' }, 'pattern-source-changed' ],
+	] ) {
+		assert.equal(
+			patternEligibility(
+				source,
+				[ { ...source, ...metadata } ],
+				'page'
+			),
+			status
+		);
+	}
+	assert.equal(
+		patternEligibility(
+			source,
+			[ { ...source, postTypes: [ 'page' ] } ],
+			'page'
+		),
+		'candidate'
+	);
+	assert.equal(
+		patternEligibility(
+			{ ...source, status: 'unsupported-pattern-tree' },
+			catalog,
+			'page'
+		),
+		'unsupported-pattern-tree'
+	);
 } );
 
 test( 'fixture limits share one node budget across every top-level block', () => {

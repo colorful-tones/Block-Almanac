@@ -1,1 +1,1 @@
-.ba-editor-actions,.ba-review-actions{display:flex;flex-wrap:wrap;gap:8px}.ba-coverage code,.ba-review code{overflow-wrap:anywhere}
+.ba-editor-actions,.ba-review-actions{display:flex;flex-wrap:wrap;gap:8px}.ba-coverage code,.ba-review code{overflow-wrap:anywhere}.ba-review .ba-pattern-warning{background-color:#fff4ce;border-inline-start:4px solid #b77900;color:#2e1900}

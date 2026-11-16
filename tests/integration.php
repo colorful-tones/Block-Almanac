@@ -264,4 +264,97 @@ if ( function_exists( 'acf_get_block_types' ) ) {
 		$checked_versions[ $acf_version ] = true;
 	}
 }
+$pattern_name   = 'almanac-test/pattern';
+$pattern_markup = '<!-- wp:paragraph {"style":{"color":{"text":"#123456"}}} --><p style="color:#123456">Pattern snapshot</p><!-- /wp:paragraph -->';
+register_block_pattern(
+	$pattern_name,
+	array(
+		'title'   => 'Pattern test',
+		'content' => $pattern_markup,
+	)
+);
+register_block_pattern(
+	'almanac-test/hidden',
+	array(
+		'title'    => 'Hidden test',
+		'content'  => $markup,
+		'inserter' => false,
+	)
+);
+register_block_pattern(
+	'almanac-test/template',
+	array(
+		'title'         => 'Template test',
+		'content'       => $markup,
+		'templateTypes' => array( 'single' ),
+	)
+);
+register_block_pattern(
+	'almanac-test/post-type',
+	array(
+		'title'     => 'Post-type test',
+		'content'   => $markup,
+		'postTypes' => array(),
+	)
+);
+$pattern_filter     = static fn() => array( $pattern_name, 'almanac-test/hidden', 'almanac-test/template', 'almanac-test/post-type' );
+add_filter( 'block_almanac_patterns', $pattern_filter );
+$pattern_attributes = array(
+	'showTokens' => false,
+	'specimens'  => array(
+		array(
+			'content' => $pattern_markup,
+			'source'  => array(
+				'kind' => 'pattern',
+				'name' => $pattern_name,
+			),
+		),
+	),
+);
+try {
+	$settings = \BlockAlmanac\pattern_editor_settings( array(), new WP_Block_Editor_Context() );
+	$rows     = $settings['blockAlmanac']['patterns'];
+	$check( $pattern_markup === $rows[0]['content'] && 'candidate' === $rows[0]['status'], 'Explicit registered patterns transport their authored content unchanged' );
+	$check( 'pattern-hidden' === $rows[1]['status'] && 'pattern-needs-context' === $rows[2]['status'] && 'pattern-disallowed' === $rows[3]['status'], 'Hidden, template-constrained and empty post-type pattern policies have explicit exclusions' );
+	$html = \BlockAlmanac\render_catalog( $pattern_attributes );
+	$check( str_contains( $html, 'Pattern snapshot' ) && str_contains( $html, '#123456' ), 'Pattern snapshots preserve authored styling through the native renderer' );
+	unregister_block_pattern( $pattern_name );
+	register_block_pattern(
+		$pattern_name,
+		array(
+			'title'   => 'Pattern test',
+			'content' => str_replace( 'Pattern snapshot', 'Updated source', $pattern_markup ),
+		)
+	);
+	$settings = \BlockAlmanac\pattern_editor_settings( array(), new WP_Block_Editor_Context() );
+	$check( str_contains( $settings['blockAlmanac']['patterns'][0]['content'], 'Updated source' ) && str_contains( \BlockAlmanac\render_catalog( $pattern_attributes ), 'Pattern snapshot' ), 'Updated pattern sources do not silently replace reviewed saved snapshots' );
+	remove_filter( 'block_almanac_patterns', $pattern_filter );
+	$check( ! str_contains( \BlockAlmanac\render_catalog( $pattern_attributes ), 'ba-specimen' ), 'Withdrawing pattern opt-in omits the saved pattern' );
+	add_filter( 'block_almanac_patterns', $pattern_filter );
+	unregister_block_pattern( $pattern_name );
+	$check( ! str_contains( \BlockAlmanac\render_catalog( $pattern_attributes ), 'ba-specimen' ), 'Unregistering an opted-in source omits its saved pattern' );
+	$remaining                                = 64;
+	$tree                                     = parse_blocks( $pattern_markup );
+	$tree[0]['attrs']['metadata']['bindings'] = array( 'content' => array( 'source' => 'core/post-meta' ) );
+	$check(
+		false === \BlockAlmanac\sanitize_tree(
+			$tree,
+			$remaining,
+			0,
+			array(
+				'context'     => array( 'phase' => 'render' ),
+				'providers'   => array(),
+				'composition' => true,
+			)
+		),
+		'Compositions reject bindings instead of silently stripping live dependencies'
+	);
+} finally {
+	remove_filter( 'block_almanac_patterns', $pattern_filter );
+	foreach ( array( $pattern_name, 'almanac-test/hidden', 'almanac-test/template', 'almanac-test/post-type' ) as $name ) {
+		if ( WP_Block_Patterns_Registry::get_instance()->is_registered( $name ) ) {
+			unregister_block_pattern( $name );
+		}
+	}
+}
 echo "Passed {$assertions} integration assertions.\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI summary, not browser output.
