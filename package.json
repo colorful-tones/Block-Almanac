@@ -3,8 +3,19 @@
   "version": "0.3.0",
   "private": true,
   "packageManager": "pnpm@9.15.0",
+  "files": [
+    "assets/",
+    "build/",
+    "includes/",
+    "src/",
+    "block-almanac.php",
+    "block.json",
+    "readme.txt",
+    "pnpm-lock.yaml"
+  ],
   "scripts": {
     "build": "wp-scripts build",
+    "package": "pnpm build && wp-scripts plugin-zip",
     "start": "wp-scripts start",
     "test": "node --test tests/*.test.cjs && wp-scripts test-unit-js --run",
     "check": "node --check assets/discovery.js && node --check assets/generator.js && node --check build/index.js",

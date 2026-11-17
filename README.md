@@ -86,6 +86,14 @@ Saved pattern specimens have stable `pattern:<registered-name>` IDs and data-onl
 
 ## Development
 
+### Installable development package
+
+Run `pnpm package` from a prepared checkout to build the editor and create `block-almanac.zip`. Upload it through **Plugins → Add Plugin → Upload Plugin**, or use `wp plugin install /absolute/path/block-almanac.zip --activate`.
+
+Packaging uses the existing WordPress scripts tool and the explicit `package.json` file allowlist. The ZIP has one `block-almanac/` root and includes runtime PHP/assets, editor build/source, package/lock metadata, documentation and GPL license text. It excludes local `.ai/` notes, Git data, dependencies, tests, agent instructions and development-only configuration. The generated ZIP is Git-ignored; Node/pnpm/Composer are not required on the destination site.
+
+This is a development snapshot, not a tagged release or WordPress.org submission. Version metadata remains 0.3.0; the changelog may include unreleased work. The ZIP does not contain Noma/ACF test bridges, fixtures or licensed plugins. A clean install therefore demonstrates the core-block/token workflow; custom providers and patterns require explicit site-owned integration.
+
 The editor uses JSX modules and the default `@wordpress/scripts` build/lint configuration. Use Node 24 LTS and the pinned pnpm 9.15.0 package manager. The lockfile records the development toolchain; WordPress supplies runtime React and editor packages (they are externalized, not bundled).
 
 ```sh

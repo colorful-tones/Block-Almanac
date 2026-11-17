@@ -5,3 +5,4 @@ vendor/
 .phpcs-cache
 .eslintcache
 .DS_Store
+/block-almanac.zip
