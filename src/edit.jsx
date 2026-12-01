@@ -204,20 +204,30 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			</div>
 			{ pending && (
 				<Modal
-					title={ __( 'Review refresh', 'block-almanac' ) }
+					title={
+						saved.length
+							? __( 'Review refresh', 'block-almanac' )
+							: __( 'Review showcase', 'block-almanac' )
+					}
 					onRequestClose={ () => dispatch( { type: 'options' } ) }
 					className="ba-review"
 					size="large"
 				>
 					<p>
 						{ sprintf(
-							/* translators: %d: Number of proposed specimens. */ _n(
-								'%d specimen proposed',
-								'%d specimens proposed',
+							/* translators: %d: Number of proposed examples. */ _n(
+								'%d example proposed',
+								'%d examples proposed',
 								pending.specimens.length,
 								'block-almanac'
 							),
 							pending.specimens.length
+						) }
+					</p>
+					<p>
+						{ __(
+							'Apply adds this proposal to the editor. Then save the page and use Preview to see the examples. Cancel leaves your showcase unchanged.',
+							'block-almanac'
 						) }
 					</p>
 					{ unresolvedPatterns && (
@@ -289,7 +299,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					</details>
 					<p>
 						{ __(
-							'Applying updates this editor only. Save/update the page to change the front end. Page privacy and publication are controlled by WordPress.',
+							'Applying does not save or publish the page. Its visibility is controlled by the page’s WordPress settings.',
 							'block-almanac'
 						) }
 					</p>

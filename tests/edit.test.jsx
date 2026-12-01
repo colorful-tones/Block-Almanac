@@ -70,7 +70,7 @@ test( 'generation reviews changes and warnings before applying the snapshot', ()
 		screen.getByText( 'Generate showcase', { selector: 'button' } )
 	);
 	expect(
-		screen.getByRole( 'dialog', { name: 'Review refresh' } )
+		screen.getByRole( 'dialog', { name: 'Review showcase' } )
 	).toBeTruthy();
 	expect(
 		screen.getByRole( 'heading', { name: 'Added (1)', level: 2 } )

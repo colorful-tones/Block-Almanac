@@ -1,12 +1,12 @@
 # Block Almanac
 
-A developer-facing front-end reference for the active theme's blocks and design tokens. **Version 0.3.0 — early MVP, not a WordPress.org-ready release.**
+A living front-end reference for your WordPress theme's blocks and design tokens, with reviewed showcase updates. **Version 0.3.0 — early MVP, not a WordPress.org-ready release.**
 
 ## Use it
 
 1. Activate **Block Almanac**.
 2. Create a page and insert the **Block Almanac** block.
-3. In the block settings sidebar, choose whether to include live tokens, block styles and supported inserter variations.
+3. Start with the defaults, or optionally use the block settings sidebar to choose whether to include live tokens, block styles and supported inserter variations.
 4. Click **Generate showcase**, inspect additions/removals/changes and coverage in the review dialog, then **Apply showcase**. **Cancel**, the close button and Escape discard the proposal.
 5. Preview the actual front end, then save/publish the page as appropriate. WordPress's draft, private, password and publication controls own page visibility.
 6. Use **Refresh showcase** after changing plugins, allowed/hidden blocks or available styles. Review and apply the diff, then update the page.
@@ -14,6 +14,10 @@ A developer-facing front-end reference for the active theme's blocks and design 
 Use **View coverage** on the saved catalog summary, or **Open coverage report** in its sidebar panel, to inspect the saved discovery inventory without refreshing or editing content. Search matches block names, status identifiers and warnings. The review dialog also offers searchable coverage for the proposed refresh. An unchanged specimen diff can still update coverage when applied.
 
 Generation never publishes automatically. Applying a refresh changes the editor document; it does not modify the public page until that page is saved. The structure lives in the containing block's attributes in `post_content`, so it participates in ordinary post revisions. Theme CSS and effective token settings stay live at render time.
+
+## Editor identity
+
+The Typesetter monogram and Allo wordmark identify the block in the editor. Only the wordmark uses Allo; controls and body text retain WordPress typography and admin colors. The bundled Allo SemiBold font is self-hosted, editor-only, and licensed under the SIL Open Font License (see `assets/fonts/OFL.txt`). No external font service is used. Frontend specimens and tokens remain styled by the active theme, not the plugin's brand.
 
 ## MVP coverage
 
@@ -124,7 +128,7 @@ wp eval-file tests/integration.php
 
 Use `pnpm start` to rebuild while editing. `src/index.js` registers the block; `src/edit.jsx` coordinates inspector settings, toolbar and review/coverage dialogs. `src/catalog-summary.jsx` provides the shared native placeholder/summary; `src/coverage.jsx` provides searchable diagnostics. Review data is ephemeral and invalidated by option changes, including undo/external attribute updates. Generation and Apply never save or publish the page.
 
-Deploy `build/index.js`, `build/index.asset.php`, `build/index.css` and `build/index-rtl.css` with the plugin's PHP, `block.json`, `includes/` and `assets/`. Do not deploy `node_modules/`. No Node runtime or package installation is needed on the WordPress host once built. PHP merges the generated editor dependency list with the existing generator handle to preserve its discovery/configuration loading order. Frontend styles remain in `assets/style.css`; editor-only CSS is loaded through `block.json` metadata.
+Deploy the complete `build/` directory, including its generated `fonts/` assets, with the plugin's PHP, `block.json`, `includes/` and `assets/`. Do not deploy `node_modules/`. No Node runtime or package installation is needed on the WordPress host once built. PHP merges the generated editor dependency list with the existing generator handle to preserve its discovery/configuration loading order. Frontend styles remain in `assets/style.css`; editor-only CSS is loaded through `block.json` metadata.
 
 `pnpm test` runs focused discovery/diff/limit tests and editor behavior tests via the WordPress scripts Vitest runner. Component tests stub editor slots and missing browser measurement APIs, not WordPress UI components; they do not replace real-editor or frontend verification. Prefer risk-based tests over coverage targets or assertions about WordPress internals; small copy/styling changes can use focused manual verification.
 
@@ -146,4 +150,4 @@ The first registered-pattern proof uses one explicitly selected Noma CTA on Word
 
 Specimens are intentionally in theme context, not CSS-isolated. The catalog frames previews at its own available width: the CTA proof measured 860px versus the ordinary insertion's 1280px at desktop, and 343px versus 375px at mobile. Preserved styling is not a promise of identical wrapping, full-bleed geometry or pixel equivalence. Wide/non-wrapping examples can scroll within their preview. Editor examples are not always usable frontend examples: core's accordion example lacks panels, which is why this plugin supplies a complete fallback. Newly installed blocks do not silently join an already-published snapshot. No automatic background reconciliation, per-specimen editing, screenshot testing or Pro licensing exists yet.
 
-All code is GPL-2.0-or-later. Local planning/research belongs in the ignored `.ai/` directory and is not part of the distributable plugin.
+Plugin code is GPL-2.0-or-later. The bundled Allo font is licensed separately under the SIL Open Font License 1.1; its copyright notices and license are included in `assets/fonts/OFL.txt`. Local planning/research belongs in the ignored `.ai/` directory and is not part of the distributable plugin.

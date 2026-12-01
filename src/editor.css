@@ -1,3 +1,32 @@
+@font-face {
+	font-family: "Block Almanac Allo";
+	src: url(../assets/fonts/Allo-SemiBold.woff2) format("woff2");
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+}
+
+.ba-editor .ba-editor-brand-mark {
+	color: #2450d8;
+}
+
+.ba-editor .ba-editor-wordmark {
+	font-family: "Block Almanac Allo", sans-serif;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 28px;
+	letter-spacing: -0.035em;
+}
+
+.ba-editor .components-placeholder__fieldset {
+	gap: 8px;
+}
+
+.ba-editor .ba-editor-guidance {
+	flex-basis: 100%;
+	margin: 0;
+}
+
 .ba-editor-actions,
 .ba-review-actions {
 	display: flex;
