@@ -2,11 +2,11 @@
 Tags: blocks, style guide, theme, design tokens
 Requires at least: 6.8
 Requires PHP: 8.1
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Generate a managed front-end showcase of your theme's blocks and design tokens.
+A living front-end reference for your theme's blocks and design tokens, with reviewed showcase updates.
 
 == Description ==
 
@@ -33,7 +33,7 @@ No. Review and apply the refresh in the editor, then save/update the page.
 
 = What has been tested? =
 
-Local Noma theme on WordPress 7.2-beta5 / PHP 8.5, plus native dynamic badge/ACF v3 testimonial proof with Ollie and a custom static-card proof with Makani on WordPress 7.1.4 / PHP 8.5.12. Broader WordPress, older-runtime and third-party compatibility remain unverified. Not ready for directory submission.
+Historical focused checks include the local Noma theme on WordPress 7.2-beta5 / PHP 8.5, plus native dynamic badge/ACF v3 testimonial proof with Ollie and a custom static-card proof with Makani on WordPress 7.1.4 / PHP 8.5.12. These checks and the minimum-runtime check below are not a complete compatibility matrix. Not ready for directory submission.
 
 On the same Makani test setup, an explicit ACF v3 section with native paragraph/buttons and an approved nested ACF v3 testimonial also passed editor save/reload, ordinary frontend equivalence and whole-tree governance checks. Providers may supply a bounded WordPress InnerBlocks template alongside explicit root attributes; all custom descendants still need their own approval. This is not arbitrary ACF composition/context/post-meta coverage.
 
@@ -45,7 +45,12 @@ Registered unsynced patterns may be explicitly opted in through block_almanac_pa
 
 == Changelog ==
 
-= Unreleased =
+= 0.3.1 =
+* Clarify first-use guidance and review/apply/save steps; place actions after the compact placeholder guidance.
+* Add the Typesetter block icon and editor-only Allo wordmark while retaining native WordPress controls and theme-owned frontend styling.
+* Bundle the self-hosted Allo font and its SIL Open Font License; no external font service is used.
+* Verify the declared WordPress 6.8 / PHP 8.1 compatibility baseline and align integration checks with native block rendering.
+* Include development ZIP packaging and document deployment of the complete build directory, including generated fonts.
 * Add explicitly opted-in registered pattern snapshots with preserved composition styling and shared native rendering.
 * Report pattern availability and prevent unresolved catalog/source states from removing saved patterns through Apply.
 
