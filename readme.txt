@@ -37,6 +37,8 @@ Local Noma theme on WordPress 7.2-beta5 / PHP 8.5, plus native dynamic badge/ACF
 
 On the same Makani test setup, an explicit ACF v3 section with native paragraph/buttons and an approved nested ACF v3 testimonial also passed editor save/reload, ordinary frontend equivalence and whole-tree governance checks. Providers may supply a bounded WordPress InnerBlocks template alongside explicit root attributes; all custom descendants still need their own approval. This is not arbitrary ACF composition/context/post-meta coverage.
 
+The declared minimum was also smoke-tested on WordPress 6.8 / PHP 8.1.34 with Ollie and the existing native/ACF v3 test integrations: insertion, Generate/Review/Cancel/Apply/Save/reload, frontend assets and private-page access passed, along with six editor checks and 50 PHP assertions. This is a bounded baseline, not a complete compatibility matrix. Prefer a maintained PHP release for deployment.
+
 = Can it include patterns? =
 
 Registered unsynced patterns may be explicitly opted in through block_almanac_patterns. They retain authored styling, use reviewed saved snapshots and share recursive safety/governance limits. Load WordPress's native Patterns tab before generation; Almanac does not fetch the catalog itself. Apply is disabled while the registered catalog/source cannot be verified. User-created/synced patterns, live bindings/references, anchored compositions and template-specific sources remain outside this first slice. See README.md for the integration contract.

@@ -21,8 +21,21 @@ $check      = static function ( $condition, $message ) use ( &$assertions ) {
 	echo "PASS: {$message}\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI assertion, not browser output.
 };
 $check( function_exists( 'BlockAlmanac\\render_catalog' ), 'Native catalog renderer exists' );
+$render_catalog = static function ( $attributes ) {
+	// Use WordPress's real callback context, including block supports on older core.
+	return render_block(
+		array(
+			'blockName'    => 'block-almanac/catalog',
+			'attrs'        => $attributes,
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		)
+	);
+};
+
 $markup = '<!-- wp:paragraph --><p>Almanac integration specimen</p><!-- /wp:paragraph -->';
-$html   = \BlockAlmanac\render_catalog(
+$html   = $render_catalog(
 	array(
 		'specimens'  => array(
 			array(
@@ -38,8 +51,8 @@ $html   = \BlockAlmanac\render_catalog(
 $check( str_contains( $html, 'Almanac integration specimen' ), 'Serialized paragraph renders through WordPress' );
 $check( ! str_contains( $html, 'wp-block-editor' ), 'Public rendering needs no editor UI' );
 
-$render = static function ( $content ) {
-	return \BlockAlmanac\render_catalog(
+$render = static function ( $content ) use ( $render_catalog ) {
+	return $render_catalog(
 		array(
 			'specimens'  => array(
 				array(
@@ -58,7 +71,7 @@ $check( ! str_contains( $render( '<!-- wp:group --><div class="wp-block-group"><
 $check( ! str_contains( $render( str_repeat( 'oversized', 10000 ) ), 'oversized' ), 'Oversized fixture payloads are refused' );
 $check(
 	is_string(
-		\BlockAlmanac\render_catalog(
+		$render_catalog(
 			array(
 				'specimens'  => 'malformed',
 				'showTokens' => false,
@@ -82,8 +95,8 @@ $render( '<!-- wp:almanac-test/unsafe /-->' );
 $check( 0 === $calls, 'Unsupported dynamic callbacks are not executed' );
 unregister_block_type( 'almanac-test/unsafe' );
 
-// A request-local oEmbed short circuit proves the real Cover callback path
-// without contacting a provider, even while this regression is red.
+// Calibrate the request-local oEmbed probe independently of Cover: older core
+// versions have no embed-video renderer. Never contact a real provider.
 $oembed_calls = 0;
 $oembed_probe = static function () use ( &$oembed_calls ) {
 	++$oembed_calls;
@@ -92,18 +105,21 @@ $oembed_probe = static function () use ( &$oembed_calls ) {
 add_filter( 'pre_oembed_result', $oembed_probe );
 try {
 	$embed_cover = '<!-- wp:cover {"backgroundType":"embed-video","url":"https://www.youtube.com/watch?v=almanac-probe"} --><div class="wp-block-cover"><figure class="wp-block-embed">Cover probe</figure></div><!-- /wp:cover -->';
-	do_blocks( $embed_cover );
-	$check( 1 === $oembed_calls, 'Control: native Cover invokes the request-local oEmbed probe' );
+	wp_oembed_get( 'https://www.youtube.com/watch?v=almanac-probe' );
+	$check( 1 === $oembed_calls, 'Control: request-local oEmbed probe intercepts WordPress requests' );
 	$oembed_calls   = 0;
 	$rejected_cover = $render( $embed_cover );
 	$check( 0 === $oembed_calls, 'Embedded-video Cover is rejected before oEmbed callbacks' );
 	$check( ! str_contains( $rejected_cover, 'ba-specimen' ), 'Non-inert Cover omits the entire fixture' );
 	$render_calls = 0;
-	$render_probe = static function ( $pre_render ) use ( &$render_calls ) {
-		++$render_calls;
+	$render_probe = static function ( $pre_render, $parsed_block ) use ( &$render_calls ) {
+		// Count specimen callbacks, not the outer catalog callback under test.
+		if ( 'block-almanac/catalog' !== $parsed_block['blockName'] ) {
+			++$render_calls;
+		}
 		return $pre_render;
 	};
-	add_filter( 'pre_render_block', $render_probe );
+	add_filter( 'pre_render_block', $render_probe, 10, 2 );
 	try {
 		foreach ( array(
 			array( 'backgroundType' => 'video' ),
@@ -164,7 +180,7 @@ $groups = \BlockAlmanac\token_groups(
 	)
 );
 $check( 1 === count( $groups['color'] ) && 'brand' === $groups['color'][0]['slug'], 'Disabled core defaults are not presented as theme tokens' );
-$with_tokens = \BlockAlmanac\render_catalog(
+$with_tokens = $render_catalog(
 	array(
 		'specimens'  => array(),
 		'showTokens' => true,
@@ -316,7 +332,7 @@ try {
 	$rows     = $settings['blockAlmanac']['patterns'];
 	$check( $pattern_markup === $rows[0]['content'] && 'candidate' === $rows[0]['status'], 'Explicit registered patterns transport their authored content unchanged' );
 	$check( 'pattern-hidden' === $rows[1]['status'] && 'pattern-needs-context' === $rows[2]['status'] && 'pattern-disallowed' === $rows[3]['status'], 'Hidden, template-constrained and empty post-type pattern policies have explicit exclusions' );
-	$html = \BlockAlmanac\render_catalog( $pattern_attributes );
+	$html = $render_catalog( $pattern_attributes );
 	$check( str_contains( $html, 'Pattern snapshot' ) && str_contains( $html, '#123456' ), 'Pattern snapshots preserve authored styling through the native renderer' );
 	unregister_block_pattern( $pattern_name );
 	register_block_pattern(
@@ -327,12 +343,12 @@ try {
 		)
 	);
 	$settings = \BlockAlmanac\pattern_editor_settings( array(), new WP_Block_Editor_Context() );
-	$check( str_contains( $settings['blockAlmanac']['patterns'][0]['content'], 'Updated source' ) && str_contains( \BlockAlmanac\render_catalog( $pattern_attributes ), 'Pattern snapshot' ), 'Updated pattern sources do not silently replace reviewed saved snapshots' );
+	$check( str_contains( $settings['blockAlmanac']['patterns'][0]['content'], 'Updated source' ) && str_contains( $render_catalog( $pattern_attributes ), 'Pattern snapshot' ), 'Updated pattern sources do not silently replace reviewed saved snapshots' );
 	remove_filter( 'block_almanac_patterns', $pattern_filter );
-	$check( ! str_contains( \BlockAlmanac\render_catalog( $pattern_attributes ), 'ba-specimen' ), 'Withdrawing pattern opt-in omits the saved pattern' );
+	$check( ! str_contains( $render_catalog( $pattern_attributes ), 'ba-specimen' ), 'Withdrawing pattern opt-in omits the saved pattern' );
 	add_filter( 'block_almanac_patterns', $pattern_filter );
 	unregister_block_pattern( $pattern_name );
-	$check( ! str_contains( \BlockAlmanac\render_catalog( $pattern_attributes ), 'ba-specimen' ), 'Unregistering an opted-in source omits its saved pattern' );
+	$check( ! str_contains( $render_catalog( $pattern_attributes ), 'ba-specimen' ), 'Unregistering an opted-in source omits its saved pattern' );
 	$remaining                                = 64;
 	$tree                                     = parse_blocks( $pattern_markup );
 	$tree[0]['attrs']['metadata']['bindings'] = array( 'content' => array( 'source' => 'core/post-meta' ) );

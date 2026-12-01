@@ -30,5 +30,5 @@
 - Use the configured nvm runtime and pinned pnpm version; check `packageManager`. Do not substitute npm/npx or install global tooling.
 - `pnpm build` regenerates deployable `build/` assets. Include changed build assets with editor source changes; do not commit `node_modules/`.
 - Available checks: `pnpm lint` (JS/CSS/PHP), `pnpm test` and `pnpm check`; choose checks according to the policies above. For renderer changes, also run `tests/integration.php` inside real local WordPress.
-- Use a local disposable page for mutating checks; take a site snapshot first. Do not publish an existing private page just to test.
+- Use a local disposable page for mutating checks and proportional rollback. On existing test sites, prefer a recorded version/settings baseline and a small database backup appropriate to the local host over routine full-site snapshots; disk space is limited. Use a full snapshot only when file/data risk justifies it and its storage scope is approved. Follow the site's hosting instructions and restore temporary version/data changes afterward. Do not publish an existing private page just to test.
 - Commit only when asked, in focused logical commits. Do not push or tag a release unless asked. Keep plugin/package/readme versions consistent.

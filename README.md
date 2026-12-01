@@ -29,6 +29,12 @@ For safety, the renderer accepts an explicit core-block subset plus explicitly a
 
 The front end uses normal WordPress block rendering and assets—no public editor application or custom REST renderer. Static saved HTML and attributes are sanitized before rendering; bindings/references are removed. Fixtures are bounded to 120 specimens, 30KB per specimen, 1MB per render, 64 nodes per specimen and depth 12.
 
+## Verified compatibility baseline
+
+The declared WordPress 6.8 / PHP 8.1 floor has been smoke-tested on **WordPress 6.8 / PHP 8.1.34**, using Ollie and the existing site-owned native/ACF v3 fixture integrations. Native insertion, Generate/Review/Cancel/Apply/Save/reload, frontend specimens/tokens/media and private-page access passed. The existing editor smoke checks and PHP integration suite pass on that setup; newer blocks unavailable in the older editor are not invented or imported.
+
+This establishes a bounded working minimum, not every theme/plugin/version combination or every feature permutation. Prefer a maintained PHP release for deployment; a compatibility floor is not a recommendation to use an unsupported runtime. The test site was restored to its original WordPress/PHP/database state afterward.
+
 ## Developer providers and block governance
 
 Custom blocks remain unsupported until trusted PHP configuration approves them. Add providers from your own plugin or MU-plugin through `block_almanac_specimen_providers( $providers, $context )`, keyed by the exact registered block name:
@@ -128,7 +134,7 @@ Keep real-browser verification lightweight: `tests/editor-workflow.js` is an opt
 
 ## Verification and limitations
 
-Initial execution: local Noma theme 2.0.0 on WordPress 7.2-beta5 / PHP 8.5. Verified discovery, style/variation generation, allowed/hidden policy, private/public saved-snapshot lifecycle, native fonts/button styling, accordion interaction, and 1280px/375px rendering. Broader WordPress/PHP/browser compatibility is not established. Minimum-version headers are implementation targets, not a tested support matrix.
+Initial execution: local Noma theme 2.0.0 on WordPress 7.2-beta5 / PHP 8.5. Verified discovery, style/variation generation, allowed/hidden policy, private/public saved-snapshot lifecycle, native fonts/button styling, accordion interaction, and 1280px/375px rendering. At that stage, minimum-version headers were implementation targets. The subsequent [minimum-baseline smoke check](#verified-compatibility-baseline) now covers the documented older configuration; a broad WordPress/PHP/browser support matrix is still not established.
 
 The initial provider slice was also exercised on WordPress 7.1.4 / PHP 8.5.12 with Ollie and ACF PRO: native dynamic badge and inline-data ACF testimonial generation/review/save, native frontend HTML/CSS equivalence at desktop/mobile, governance exclusions and provider withdrawal. Native provider integration also passes with ACF absent. This is a narrow compatibility proof, not general third-party/ACF coverage.
 
