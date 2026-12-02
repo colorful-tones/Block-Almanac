@@ -51,6 +51,73 @@ $html   = $render_catalog(
 $check( str_contains( $html, 'Almanac integration specimen' ), 'Serialized paragraph renders through WordPress' );
 $check( ! str_contains( $html, 'wp-block-editor' ), 'Public rendering needs no editor UI' );
 
+// Navigation derives only from admitted output; exercise identity and omission together.
+$navigation_specimens  = array(
+	array(
+		'id'      => 'paragraph:a/b',
+		'name'    => 'core/paragraph',
+		'title'   => 'First paragraph',
+		'content' => $markup,
+	),
+	array(
+		'id'      => 'paragraph:a-b',
+		'name'    => 'core/paragraph',
+		'title'   => 'Second paragraph',
+		'content' => $markup,
+	),
+	array(
+		'id'      => 'rejected',
+		'name'    => 'missing/navigation-probe',
+		'title'   => 'Rejected navigation probe',
+		'content' => '<!-- wp:missing/navigation-probe /-->',
+	),
+);
+$navigation_attributes = array(
+	'showTokens' => true,
+	'specimens'  => $navigation_specimens,
+);
+$navigation_html       = $render_catalog( $navigation_attributes );
+preg_match( '/<nav class="ba-navigation".*?<\/nav>/s', $navigation_html, $navigation_match );
+preg_match_all( '/href="#([^"]+)"/', $navigation_match[0] ?? '', $navigation_links );
+$navigation_targets_valid = ! empty( $navigation_links[1] );
+foreach ( $navigation_links[1] as $target ) {
+	$navigation_targets_valid = $navigation_targets_valid && 1 === substr_count( $navigation_html, 'id="' . $target . '"' );
+}
+$check( $navigation_targets_valid, 'Each token and block navigation link has exactly one rendered target' );
+$check( ! str_contains( $navigation_html, 'Rejected navigation probe' ) && ! str_contains( $navigation_html, 'missing/navigation-probe' ), 'Rejected specimens do not leak names or dead navigation entries' );
+$combined_catalogs = $navigation_html . $render_catalog( $navigation_attributes );
+preg_match_all( '/\bid="([^"]+)"/', $combined_catalogs, $catalog_ids );
+$check( count( $catalog_ids[1] ) === count( array_unique( $catalog_ids[1] ) ), 'Multiple catalogs and slug-like identities retain unique IDs' );
+$reordered = $render_catalog(
+	array(
+		'showTokens' => false,
+		'specimens'  => array_reverse( $navigation_specimens ),
+	)
+);
+preg_match_all( '/<section class="ba-specimen" id="([^"]+)"/', $navigation_html, $first_ids );
+preg_match_all( '/<section class="ba-specimen" id="([^"]+)"/', $reordered, $reordered_ids );
+$normalize_ids = static function ( $ids ) {
+	$ids = preg_replace( '/^ba-catalog-\d+-/', '', $ids );
+	sort( $ids );
+	return $ids;
+};
+$check( $normalize_ids( $first_ids[1] ) === $normalize_ids( $reordered_ids[1] ), 'Specimen anchor identities survive ordering changes within a catalog' );
+$duplicates = $render_catalog(
+	array(
+		'showTokens' => false,
+		'specimens'  => array( $navigation_specimens[0], $navigation_specimens[0] ),
+	)
+);
+preg_match_all( '/\bid="([^"]+)"/', $duplicates, $duplicate_ids );
+$check( count( $duplicate_ids[1] ) === count( array_unique( $duplicate_ids[1] ) ), 'Duplicate saved specimen identities do not create duplicate IDs' );
+$empty_navigation = $render_catalog(
+	array(
+		'showTokens' => false,
+		'specimens'  => array( $navigation_specimens[2] ),
+	)
+);
+$check( ! str_contains( $empty_navigation, 'ba-navigation' ) && ! str_contains( $empty_navigation, '>Blocks</h2>' ), 'Empty or wholly rejected catalogs have no misleading navigation sections' );
+
 $render = static function ( $content ) use ( $render_catalog ) {
 	return $render_catalog(
 		array(
@@ -334,6 +401,7 @@ try {
 	$check( 'pattern-hidden' === $rows[1]['status'] && 'pattern-needs-context' === $rows[2]['status'] && 'pattern-disallowed' === $rows[3]['status'], 'Hidden, template-constrained and empty post-type pattern policies have explicit exclusions' );
 	$html = $render_catalog( $pattern_attributes );
 	$check( str_contains( $html, 'Pattern snapshot' ) && str_contains( $html, '#123456' ), 'Pattern snapshots preserve authored styling through the native renderer' );
+	$check( str_contains( $html, '>Patterns</h2>' ) && ! str_contains( $html, '>Blocks</h2>' ), 'Admitted patterns have a distinct navigable section without an empty Blocks section' );
 	unregister_block_pattern( $pattern_name );
 	register_block_pattern(
 		$pattern_name,
@@ -345,7 +413,8 @@ try {
 	$settings = \BlockAlmanac\pattern_editor_settings( array(), new WP_Block_Editor_Context() );
 	$check( str_contains( $settings['blockAlmanac']['patterns'][0]['content'], 'Updated source' ) && str_contains( $render_catalog( $pattern_attributes ), 'Pattern snapshot' ), 'Updated pattern sources do not silently replace reviewed saved snapshots' );
 	remove_filter( 'block_almanac_patterns', $pattern_filter );
-	$check( ! str_contains( $render_catalog( $pattern_attributes ), 'ba-specimen' ), 'Withdrawing pattern opt-in omits the saved pattern' );
+	$withdrawn_pattern = $render_catalog( $pattern_attributes );
+	$check( ! str_contains( $withdrawn_pattern, 'ba-specimen' ) && ! str_contains( $withdrawn_pattern, 'ba-navigation' ), 'Withdrawing pattern opt-in omits the saved pattern and its navigation' );
 	add_filter( 'block_almanac_patterns', $pattern_filter );
 	unregister_block_pattern( $pattern_name );
 	$check( ! str_contains( $render_catalog( $pattern_attributes ), 'ba-specimen' ), 'Unregistering an opted-in source omits its saved pattern' );

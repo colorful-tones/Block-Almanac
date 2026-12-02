@@ -17,6 +17,16 @@ Use **View coverage** on the saved catalog summary, or **Open coverage report** 
 
 Generation never publishes automatically. Applying a refresh changes the editor document; it does not modify the public page until that page is saved. The structure lives in the containing block's attributes in `post_content`, so it participates in ordinary post revisions. Theme CSS and effective token settings stay live at render time.
 
+## Browsing the front-end reference
+
+The rendered Almanac has separate **Design tokens**, **Blocks** and **Patterns** sections when their content is available. Block examples are grouped by block type; pattern examples retain their reviewed composition. The **On this page** index links to sections, token families and block/pattern groups. Unavailable or rejected specimens do not produce navigation entries.
+
+When the catalog has at least 1000 CSS pixels of content width, the index sits in a sticky sidebar. Narrower catalogs use a compact native disclosure above the content; selecting a destination closes that mobile disclosure and moves focus to the target. This depends on the catalog's available space, not just the viewport, so narrow theme templates do not inherit a cramped sidebar. All specimens remain in the document; there are no category tabs or automatic refreshes. Printing omits the index.
+
+Ordinary fragment links and native disclosures work without JavaScript; the small dependency-free frontend script only adjusts the index to available width and opens/focuses jump targets. Theme specimen styles and native interaction scripts remain authoritative. Themes with fixed headers can override `--ba-sticky-offset` on `.block-almanac`; the WordPress admin-bar height is included by default.
+
+Anchors use identity hashes within a catalog-occurrence prefix. Reordering examples or changing their titles does not change their identity suffix; repeated saved IDs are disambiguated. Adding another catalog earlier in the same rendered document can change that occurrence prefix. These are page-navigation anchors, not a versioned public manifest or permanent cross-page identifier API.
+
 ## Editor identity
 
 The Typesetter monogram and Allo wordmark identify the block in the editor. Only the wordmark uses Allo; controls and body text retain WordPress typography and admin colors. The bundled Allo SemiBold font is self-hosted, editor-only, and licensed under the SIL Open Font License (see `assets/fonts/OFL.txt`). No external font service is used. Frontend specimens and tokens remain styled by the active theme, not the plugin's brand.

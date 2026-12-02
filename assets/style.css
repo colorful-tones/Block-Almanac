@@ -1,6 +1,8 @@
 /* Catalog chrome is scoped; native specimen descendants are never reset. */
 .block-almanac {
 	--ba-line: color-mix(in srgb, currentcolor 20%, transparent);
+	--ba-sticky-offset: calc(var(--wp-admin--admin-bar--height, 0px) + 1rem);
+	container-type: inline-size;
 	box-sizing: border-box;
 	max-width: var(--wp--style--global--wide-size, 1400px);
 	margin-inline: auto;
@@ -85,4 +87,93 @@
 .block-almanac .ba-token-family > pre {
 	overflow: auto;
 	max-height: 30rem;
+}
+
+.block-almanac .ba-catalog-content {
+	min-width: 0;
+}
+
+.block-almanac .ba-navigation {
+	box-sizing: border-box;
+	margin-block: 1.5rem;
+	padding: 1rem;
+	border: 1px solid var(--ba-line);
+	font-size: 0.875rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.block-almanac .ba-navigation ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.block-almanac .ba-navigation li {
+	margin-block: 0.5rem;
+}
+
+.block-almanac .ba-navigation a {
+	display: block;
+	padding-block: 0.25rem;
+	color: inherit;
+}
+
+.block-almanac .ba-navigation summary {
+	cursor: pointer;
+	padding-block: 0.25rem;
+	font-weight: 600;
+}
+
+.block-almanac .ba-navigation-group {
+	margin-inline-start: 0.75rem;
+}
+
+.block-almanac .ba-navigation-group ul {
+	padding-inline-start: 0.75rem;
+}
+
+.block-almanac .ba-group-heading {
+	margin-block: 2rem 0.75rem;
+	font-size: 1.25em;
+}
+
+.block-almanac .ba-anchor,
+.block-almanac .ba-specimen[id] {
+	scroll-margin-block-start: calc(var(--ba-sticky-offset) + 1rem);
+}
+
+.block-almanac .ba-anchor:focus-visible,
+.block-almanac .ba-navigation a:focus-visible,
+.block-almanac .ba-navigation summary:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 4px;
+}
+
+@container (min-width: 1000px) {
+
+	.block-almanac .ba-catalog-layout {
+		display: grid;
+		grid-template-columns: 13rem minmax(0, 1fr);
+		align-items: start;
+		gap: 2rem;
+	}
+
+	.block-almanac .ba-navigation {
+		position: sticky;
+		top: var(--ba-sticky-offset);
+		max-height: calc(100dvh - var(--ba-sticky-offset) - 1rem);
+		overflow: auto;
+	}
+}
+
+@media print {
+
+	.block-almanac .ba-navigation {
+		display: none;
+	}
+
+	.block-almanac .ba-catalog-layout {
+		display: block;
+	}
 }

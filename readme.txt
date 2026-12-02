@@ -45,6 +45,11 @@ Registered unsynced patterns may be explicitly opted in through block_almanac_pa
 
 == Changelog ==
 
+= Unreleased =
+* Group rendered tokens, blocks and opted-in patterns into navigable sections with per-catalog anchors.
+* Add a sticky jump index when the catalog has room, a compact mobile disclosure, native keyboard/fragment navigation and a no-JavaScript fallback.
+* Preserve native specimen rendering and omit navigation for unavailable examples; keep category filters and contrast tools outside this slice.
+
 = 0.3.2 =
 * Show readable example names in compact, expandable, responsive two-column review lists, with optional inline technical identifiers.
 * Tighten modal spacing and improve typography with restrained WordPress admin styling while retaining native controls.

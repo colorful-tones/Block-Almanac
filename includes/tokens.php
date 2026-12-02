@@ -56,16 +56,21 @@ function token_groups( $settings ) {
 /**
  * Read effective settings on each render; no stale rendered-HTML cache.
  *
+ * @param string     $prefix Catalog instance prefix.
+ * @param array|null $groups Effective preset groups, or null to read them.
  * @return string Escaped token specimen markup.
  */
-function render_tokens() {
+function render_tokens( $prefix = '', $groups = null ) {
 	$settings = wp_get_global_settings();
-	$html     = '<section class="ba-foundations"><h2 class="ba-heading">' . esc_html__( 'Design tokens', 'block-almanac' ) . '</h2>';
-	foreach ( token_groups( $settings ) as $family => $presets ) {
+	$prefix   = $prefix ? $prefix : wp_unique_id( 'ba-tokens-' );
+	$groups   = $groups ?? token_groups( $settings );
+	$labels   = token_family_labels();
+	$html     = '<section class="ba-foundations"><h2 class="ba-heading ba-anchor" id="' . esc_attr( catalog_anchor( $prefix, 'tokens' ) ) . '" tabindex="-1">' . esc_html__( 'Design tokens', 'block-almanac' ) . '</h2>';
+	foreach ( $groups as $family => $presets ) {
 		if ( ! $presets ) {
 			continue;
 		}
-		$html .= '<details class="ba-token-family" open><summary class="ba-label">' . esc_html( $family ) . ' (' . count( $presets ) . ')</summary><div class="ba-token-grid">';
+		$html .= '<details class="ba-token-family ba-anchor" id="' . esc_attr( catalog_anchor( $prefix, 'token-' . $family ) ) . '" tabindex="-1" open><summary class="ba-label">' . esc_html( $labels[ $family ] ) . ' (' . count( $presets ) . ')</summary><div class="ba-token-grid">';
 		foreach ( $presets as $preset ) {
 			$var    = 'var(' . $preset['variable'] . ')';
 			$styles = array(
@@ -82,7 +87,7 @@ function render_tokens() {
 		}
 		$html .= '</div></details>';
 	}
-	$html .= '<details class="ba-token-family"><summary class="ba-label">' . esc_html__( 'Layout and custom settings', 'block-almanac' ) . '</summary><pre>' . esc_html(
+	$html .= '<details class="ba-token-family ba-anchor" id="' . esc_attr( catalog_anchor( $prefix, 'token-custom' ) ) . '" tabindex="-1"><summary class="ba-label">' . esc_html__( 'Layout and custom settings', 'block-almanac' ) . '</summary><pre>' . esc_html(
 		wp_json_encode(
 			array(
 				'layout' => $settings['layout'] ?? array(),
@@ -92,4 +97,20 @@ function render_tokens() {
 		)
 	) . '</pre></details>';
 	return $html . '</section>';
+}
+
+/**
+ * Human-readable labels shared by token headings and their navigation.
+ *
+ * @return string[] Labels keyed by preset family.
+ */
+function token_family_labels() {
+	return array(
+		'color'       => __( 'Colors', 'block-almanac' ),
+		'gradient'    => __( 'Gradients', 'block-almanac' ),
+		'font-family' => __( 'Font families', 'block-almanac' ),
+		'font-size'   => __( 'Font sizes', 'block-almanac' ),
+		'spacing'     => __( 'Spacing', 'block-almanac' ),
+		'shadow'      => __( 'Shadows', 'block-almanac' ),
+	);
 }

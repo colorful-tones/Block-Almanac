@@ -21,6 +21,7 @@
       "@php -l includes/providers.php",
       "@php -l includes/patterns.php",
       "@php -l includes/tokens.php",
+      "@php -l includes/navigation.php",
       "@php -l tests/integration.php"
     ]
   }

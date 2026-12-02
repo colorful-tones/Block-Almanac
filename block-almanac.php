@@ -21,9 +21,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/includes/tokens.php';
 require_once __DIR__ . '/includes/providers.php';
 require_once __DIR__ . '/includes/patterns.php';
+require_once __DIR__ . '/includes/navigation.php';
 
 /**
- * Load only the editor adapter in wp-admin; front-end specimens use native assets.
+ * Register the editor adapter, catalog navigation and native specimen assets.
  *
  * @return void
  */
@@ -45,6 +46,7 @@ function register_catalog() {
 	$editor_asset = require __DIR__ . '/build/index.asset.php';
 	wp_register_script( 'block-almanac-editor', $url . 'build/index.js', array_merge( array( 'block-almanac-generator' ), $editor_asset['dependencies'] ), $editor_asset['version'], true );
 	wp_register_style( 'block-almanac-style', $url . 'assets/style.css', array(), filemtime( __DIR__ . '/assets/style.css' ) );
+	wp_register_script( 'block-almanac-navigation', $url . 'assets/navigation.js', array(), filemtime( __DIR__ . '/assets/navigation.js' ), true );
 	wp_register_style( 'block-almanac-editor-style', $url . 'build/index.css', array( 'wp-components' ), filemtime( __DIR__ . '/build/index.css' ) );
 	wp_style_add_data( 'block-almanac-editor-style', 'rtl', 'replace' );
 	register_block_type( __DIR__, array( 'render_callback' => __NAMESPACE__ . '\\render_catalog' ) );
@@ -170,14 +172,49 @@ function sanitize_tree( $blocks, &$remaining, $depth = 0, $policy = null, $ances
  */
 function render_catalog( $attributes ) {
 	static $rendering = false;
+	static $instance  = 0;
 	if ( $rendering ) {
 		return '';
 	}
 	$rendering = true;
 	try {
-		$html = '<div ' . get_block_wrapper_attributes( array( 'class' => 'block-almanac' ) ) . '>';
+		++$instance;
+		$prefix   = 'ba-catalog-' . $instance;
+		$sections = array();
+		$groups   = array(
+			'blocks'   => array(),
+			'patterns' => array(),
+		);
+		$anchors  = array();
+		$html     = '<div ' . get_block_wrapper_attributes(
+			array(
+				'class' => 'block-almanac',
+				'id'    => $prefix,
+			)
+		) . '>';
 		if ( ! empty( $attributes['showTokens'] ) ) {
-			$html .= render_tokens();
+			$tokens   = token_groups( wp_get_global_settings() );
+			$children = array();
+			$labels   = token_family_labels();
+			foreach ( $tokens as $family => $presets ) {
+				if ( $presets ) {
+					$children[] = array(
+						'id'    => catalog_anchor( $prefix, 'token-' . $family ),
+						'label' => $labels[ $family ],
+					);
+				}
+			}
+			$children[] = array(
+				'id'    => catalog_anchor( $prefix, 'token-custom' ),
+				'label' => __( 'Layout and custom settings', 'block-almanac' ),
+			);
+			$sections[] = array(
+				'id'          => catalog_anchor( $prefix, 'tokens' ),
+				'label'       => __( 'Design tokens', 'block-almanac' ),
+				'child_label' => __( 'Token families', 'block-almanac' ),
+				'children'    => $children,
+				'html'        => render_tokens( $prefix, $tokens ),
+			);
 		}
 		$specimens = $attributes['specimens'] ?? array();
 		if ( ! is_array( $specimens ) ) {
@@ -213,14 +250,53 @@ function render_catalog( $attributes ) {
 				continue;
 			}
 			$title = is_string( $specimen['title'] ?? null ) ? $specimen['title'] : '';
-			$name  = is_string( $specimen['name'] ?? null ) ? $specimen['name'] : '';
-			$html .= '<section class="ba-specimen"><div class="ba-label">' . esc_html( $title ) . ' <code>' . esc_html( $name ) . '</code></div><div class="ba-preview is-layout-constrained">';
-			foreach ( $tree as $block ) {
-				$html .= render_block( $block );
+			$name  = is_string( $specimen['name'] ?? null ) && '' !== $specimen['name'] ? $specimen['name'] : $tree[0]['blockName'];
+			$kind  = $fixture_policy['composition'] ? 'patterns' : 'blocks';
+			$key   = $fixture_policy['composition'] ? $source['name'] : $name;
+			$type  = \WP_Block_Type_Registry::get_instance()->get_registered( $name );
+			if ( ! isset( $groups[ $kind ][ $key ] ) ) {
+				$group_label = 'patterns' === $kind ? $title : ( $type->title ?? '' );
+				if ( '' === $group_label ) {
+					$group_label = $key;
+				}
+				$groups[ $kind ][ $key ] = array(
+					'id'    => catalog_anchor( $prefix, $kind . '-' . $key ),
+					'label' => $group_label,
+					'html'  => '',
+				);
 			}
-			$html .= '</div></section>';
+			$identity           = is_string( $specimen['id'] ?? null ) && '' !== $specimen['id'] ? $specimen['id'] : $name . ':' . hash( 'sha256', $content );
+			$anchor             = catalog_anchor( $prefix, 'specimen-' . $identity );
+			$anchors[ $anchor ] = ( $anchors[ $anchor ] ?? 0 ) + 1;
+			$anchor            .= $anchors[ $anchor ] > 1 ? '-' . $anchors[ $anchor ] : '';
+			$preview            = '<section class="ba-specimen" id="' . esc_attr( $anchor ) . '"><div class="ba-label">' . esc_html( $title ) . ' <code>' . esc_html( $name ) . '</code></div><div class="ba-preview is-layout-constrained">';
+			foreach ( $tree as $block ) {
+				$preview .= render_block( $block );
+			}
+			$groups[ $kind ][ $key ]['html'] .= $preview . '</div></section>';
 		}
-		return $html . '</div>';
+		foreach ( $groups as $kind => $items ) {
+			if ( ! $items ) {
+				continue;
+			}
+			$id      = catalog_anchor( $prefix, $kind );
+			$label   = 'patterns' === $kind ? __( 'Patterns', 'block-almanac' ) : __( 'Blocks', 'block-almanac' );
+			$content = '<section class="ba-section"><h2 class="ba-heading ba-anchor" id="' . esc_attr( $id ) . '" tabindex="-1">' . esc_html( $label ) . '</h2>';
+			foreach ( $items as $item ) {
+				$content .= '<div class="ba-specimen-group"><h3 class="ba-group-heading ba-anchor" id="' . esc_attr( $item['id'] ) . '" tabindex="-1">' . esc_html( $item['label'] ) . '</h3>' . $item['html'] . '</div>';
+			}
+			$sections[] = array(
+				'id'          => $id,
+				'label'       => $label,
+				'child_label' => 'patterns' === $kind ? __( 'Pattern names', 'block-almanac' ) : __( 'Block types', 'block-almanac' ),
+				'children'    => array_values( $items ),
+				'html'        => $content . '</section>',
+			);
+		}
+		if ( $sections ) {
+			wp_enqueue_script( 'block-almanac-navigation' );
+		}
+		return $html . '<div class="ba-catalog-layout">' . render_catalog_navigation( $sections ) . '<div class="ba-catalog-content">' . implode( '', array_column( $sections, 'html' ) ) . '</div></div></div>';
 	} finally {
 		$rendering = false;
 	}

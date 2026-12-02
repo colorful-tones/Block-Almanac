@@ -18,7 +18,7 @@
     "package": "pnpm build && wp-scripts plugin-zip",
     "start": "wp-scripts start",
     "test": "node --test tests/*.test.cjs && wp-scripts test-unit-js --run",
-    "check": "node --check assets/discovery.js && node --check assets/generator.js && node --check build/index.js",
+    "check": "node --check assets/discovery.js && node --check assets/generator.js && node --check assets/navigation.js && node --check build/index.js",
     "lint": "pnpm lint:js && pnpm lint:css && pnpm lint:php",
     "lint:js": "wp-scripts lint-js . --max-warnings=0",
     "lint:css": "wp-scripts lint-style \"{src,assets}/**/*.css\"",
