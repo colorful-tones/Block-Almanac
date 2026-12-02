@@ -11,6 +11,7 @@
     "specimens": { "type": "array", "default": [] },
     "coverage": { "type": "array", "default": [] },
     "showTokens": { "type": "boolean", "default": true },
+    "enableCategoryFilters": { "type": "boolean", "default": false },
     "includeStyles": { "type": "boolean", "default": true },
     "includeVariations": { "type": "boolean", "default": true }
   },

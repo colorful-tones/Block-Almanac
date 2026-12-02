@@ -47,6 +47,12 @@ Registered unsynced patterns may be explicitly opted in through block_almanac_pa
 
 == Changelog ==
 
+= Unreleased =
+* Add an optional, default-off Enable category filters setting with All and the available Tokens/Blocks/Patterns choices; ordinary Save controls delivery.
+* Filter already-rendered sections and matching index entries without regenerating specimens or changing admission policies; preserve fragment/history focus and independent catalogs.
+* Keep all content available without JavaScript and in print; retain native block interactions after hide/reveal.
+* Verify the category refinement on WordPress 7.2-RC4 / PHP 8.4.27 with Ollie, including desktop/mobile, keyboard/history, no-JavaScript/print, ordinary Save/reload, two catalogs and representative ordinary-block equivalence. All 63 PHP integration assertions and five discovery/nine editor-navigation tests pass. The historical minimum-runtime matrix was not repeated for this slice.
+
 = 0.3.3 =
 * Group rendered tokens, blocks and opted-in patterns into navigable sections with per-catalog anchors.
 * Add a sticky jump index when the catalog has room, a compact mobile disclosure, native keyboard/fragment navigation and a no-JavaScript fallback.

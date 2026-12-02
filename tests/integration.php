@@ -118,6 +118,22 @@ $empty_navigation = $render_catalog(
 );
 $check( ! str_contains( $empty_navigation, 'ba-navigation' ) && ! str_contains( $empty_navigation, '>Blocks</h2>' ), 'Empty or wholly rejected catalogs have no misleading navigation sections' );
 
+$check( ! str_contains( $navigation_html, 'data-ba-category' ), 'Existing catalogs do not opt into category controls or wrappers' );
+$explicit_off       = $render_catalog( array_merge( $navigation_attributes, array( 'enableCategoryFilters' => false ) ) );
+$normalize_prefix   = static fn( $value ) => preg_replace( '/ba-catalog-\d+/', 'ba-catalog-ID', $value );
+$check( $normalize_prefix( $explicit_off ) === $normalize_prefix( $navigation_html ), 'An explicitly disabled category setting matches the existing catalog output' );
+$enabled_categories = $render_catalog( array_merge( $navigation_attributes, array( 'enableCategoryFilters' => true ) ) );
+$check( str_contains( $enabled_categories, 'aria-label="Filter showcase categories" hidden' ) && 2 === substr_count( $enabled_categories, 'class="ba-category"' ), 'Opted-in category controls start hidden while all admitted sections remain in server output' );
+$check( str_contains( $enabled_categories, 'data-ba-category-filter="tokens"' ) && str_contains( $enabled_categories, 'data-ba-category-filter="blocks"' ) && ! str_contains( $enabled_categories, 'data-ba-category-filter="patterns"' ), 'Category choices include only rendered content, never an empty Patterns category' );
+$single_category = $render_catalog(
+	array(
+		'enableCategoryFilters' => true,
+		'showTokens'            => false,
+		'specimens'             => $navigation_specimens,
+	)
+);
+$check( ! str_contains( $single_category, 'data-ba-category' ), 'One-category catalogs omit redundant filter controls even when opted in' );
+
 $render = static function ( $content ) use ( $render_catalog ) {
 	return $render_catalog(
 		array(
@@ -402,6 +418,16 @@ try {
 	$html = $render_catalog( $pattern_attributes );
 	$check( str_contains( $html, 'Pattern snapshot' ) && str_contains( $html, '#123456' ), 'Pattern snapshots preserve authored styling through the native renderer' );
 	$check( str_contains( $html, '>Patterns</h2>' ) && ! str_contains( $html, '>Blocks</h2>' ), 'Admitted patterns have a distinct navigable section without an empty Blocks section' );
+	$pattern_category_html = $render_catalog(
+		array_merge(
+			$pattern_attributes,
+			array(
+				'showTokens'            => true,
+				'enableCategoryFilters' => true,
+			)
+		)
+	);
+	$check( str_contains( $pattern_category_html, 'data-ba-category-filter="patterns"' ) && ! str_contains( $pattern_category_html, 'data-ba-category-filter="blocks"' ), 'Opted-in patterns participate in category views without inventing a Blocks category' );
 	unregister_block_pattern( $pattern_name );
 	register_block_pattern(
 		$pattern_name,

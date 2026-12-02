@@ -166,6 +166,20 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							} }
 						/>
 					) ) }
+					<ToggleControl
+						label={ __(
+							'Enable category filters',
+							'block-almanac'
+						) }
+						help={ __(
+							'Offer All, Tokens, Blocks and Patterns buttons on the front end. This does not change which examples are included.',
+							'block-almanac'
+						) }
+						checked={ !! attributes.enableCategoryFilters }
+						onChange={ ( value ) =>
+							setAttributes( { enableCategoryFilters: value } )
+						}
+					/>
 				</PanelBody>
 				<PanelBody
 					title={ __( 'Coverage and exclusions', 'block-almanac' ) }

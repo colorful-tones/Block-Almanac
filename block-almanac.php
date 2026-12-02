@@ -210,6 +210,7 @@ function render_catalog( $attributes ) {
 			);
 			$sections[] = array(
 				'id'          => catalog_anchor( $prefix, 'tokens' ),
+				'category'    => 'tokens',
 				'label'       => __( 'Design tokens', 'block-almanac' ),
 				'child_label' => __( 'Token families', 'block-almanac' ),
 				'children'    => $children,
@@ -287,6 +288,7 @@ function render_catalog( $attributes ) {
 			}
 			$sections[] = array(
 				'id'          => $id,
+				'category'    => $kind,
 				'label'       => $label,
 				'child_label' => 'patterns' === $kind ? __( 'Pattern names', 'block-almanac' ) : __( 'Block types', 'block-almanac' ),
 				'children'    => array_values( $items ),
@@ -296,7 +298,12 @@ function render_catalog( $attributes ) {
 		if ( $sections ) {
 			wp_enqueue_script( 'block-almanac-navigation' );
 		}
-		return $html . '<div class="ba-catalog-layout">' . render_catalog_navigation( $sections ) . '<div class="ba-catalog-content">' . implode( '', array_column( $sections, 'html' ) ) . '</div></div></div>';
+		$filters = ! empty( $attributes['enableCategoryFilters'] ) && count( $sections ) > 1;
+		$content = '';
+		foreach ( $sections as $section ) {
+			$content .= $filters ? '<div class="ba-category" data-ba-category="' . esc_attr( $section['category'] ) . '">' . $section['html'] . '</div>' : $section['html'];
+		}
+		return $html . '<div class="ba-catalog-layout">' . render_catalog_navigation( $sections, $filters ) . '<div class="ba-catalog-content">' . ( $filters ? render_category_filters( $sections ) : '' ) . $content . '</div></div></div>';
 	} finally {
 		$rendering = false;
 	}

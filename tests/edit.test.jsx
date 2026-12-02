@@ -166,9 +166,28 @@ test( 'external option changes invalidate review and cannot resurrect it on undo
 			clientId="catalog"
 		/>
 	);
+	const categoryToggle = screen.getByRole( 'checkbox', {
+		name: 'Enable category filters',
+	} );
+	expect( categoryToggle.checked ).toBe( false );
+	fireEvent.click( categoryToggle );
+	expect( setAttributes ).toHaveBeenCalledWith( {
+		enableCategoryFilters: true,
+	} );
+	setAttributes.mockClear();
 	fireEvent.click(
 		screen.getByText( 'Generate showcase', { selector: 'button' } )
 	);
+	rerender(
+		<Edit
+			attributes={ { ...attributes, enableCategoryFilters: true } }
+			setAttributes={ setAttributes }
+			clientId="catalog"
+		/>
+	);
+	expect(
+		screen.getByRole( 'dialog', { name: 'Review showcase' } )
+	).toBeTruthy();
 	rerender(
 		<Edit
 			attributes={ { ...attributes, includeStyles: false } }
