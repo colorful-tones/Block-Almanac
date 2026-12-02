@@ -2,7 +2,7 @@
 Tags: blocks, style guide, theme, design tokens
 Requires at least: 6.8
 Requires PHP: 8.1
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,13 +39,15 @@ On the same Makani test setup, an explicit ACF v3 section with native paragraph/
 
 The declared minimum was also smoke-tested on WordPress 6.8 / PHP 8.1.34 with Ollie and the existing native/ACF v3 test integrations: insertion, Generate/Review/Cancel/Apply/Save/reload, frontend assets and private-page access passed, along with six editor checks and 50 PHP assertions. This is a bounded baseline, not a complete compatibility matrix. Prefer a maintained PHP release for deployment.
 
+The 0.3.3 navigation refinement was checked on WordPress 7.2-RC4 / PHP 8.4.27 with Ipsum: desktop/mobile navigation, keyboard target focus, no-JavaScript access, private-page protection and representative ordinary-block equivalence passed, alongside 57 PHP integration assertions and five discovery/eight editor tests. This is bounded current-site evidence, not a repeat of the historical minimum-runtime or complete multi-theme matrix.
+
 = Can it include patterns? =
 
 Registered unsynced patterns may be explicitly opted in through block_almanac_patterns. They retain authored styling, use reviewed saved snapshots and share recursive safety/governance limits. Load WordPress's native Patterns tab before generation; Almanac does not fetch the catalog itself. Apply is disabled while the registered catalog/source cannot be verified. User-created/synced patterns, live bindings/references, anchored compositions and template-specific sources remain outside this first slice. See README.md for the integration contract.
 
 == Changelog ==
 
-= Unreleased =
+= 0.3.3 =
 * Group rendered tokens, blocks and opted-in patterns into navigable sections with per-catalog anchors.
 * Add a sticky jump index when the catalog has room, a compact mobile disclosure, native keyboard/fragment navigation and a no-JavaScript fallback.
 * Preserve native specimen rendering and omit navigation for unavailable examples; keep category filters and contrast tools outside this slice.
