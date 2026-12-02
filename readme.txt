@@ -2,7 +2,7 @@
 Tags: blocks, style guide, theme, design tokens
 Requires at least: 6.8
 Requires PHP: 8.1
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,8 +45,9 @@ Registered unsynced patterns may be explicitly opted in through block_almanac_pa
 
 == Changelog ==
 
-= Unreleased =
+= 0.3.2 =
 * Show readable example names in compact, expandable, responsive two-column review lists, with optional inline technical identifiers.
+* Tighten modal spacing and improve typography with restrained WordPress admin styling while retaining native controls.
 * Keep Apply and Cancel visible while scrolling long reviews; preserve existing pattern warnings and stale-proposal checks.
 * Match coverage reports to the review dialog with compact spacing, larger text, responsive rows, status counts and distinct warning styling; retain existing search behavior.
 * Make coverage counts single-select status filters that combine with search, retain full-inventory totals and reset when the report closes.
