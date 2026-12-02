@@ -151,61 +151,124 @@ test( 'cancel discards the proposal without changing attributes', async () => {
 	expect( setAttributes ).not.toHaveBeenCalled();
 } );
 
-test( 'external option changes invalidate review and cannot resurrect it on undo', () => {
-	window.BlockAlmanacEditor = {
-		generate: () => ( { specimens: [], coverage: [] } ),
+test( 'example options live beside generation and change only configuration until explicitly applied', () => {
+	const saved = {
+		...attributes,
+		specimens: [ { id: 'saved:default', title: 'Saved example' } ],
 	};
-	window.BlockAlmanacDiscovery = {
-		diff: () => ( { added: [], removed: [], changed: [] } ),
-	};
+	window.BlockAlmanacEditor = { generate: vi.fn() };
 	const setAttributes = vi.fn();
-	const { rerender } = render(
+	render(
 		<Edit
-			attributes={ attributes }
+			attributes={ saved }
 			setAttributes={ setAttributes }
 			clientId="catalog"
 		/>
 	);
-	const categoryToggle = screen.getByRole( 'checkbox', {
-		name: 'Enable category filters',
-	} );
-	expect( categoryToggle.checked ).toBe( false );
-	fireEvent.click( categoryToggle );
-	expect( setAttributes ).toHaveBeenCalledWith( {
-		enableCategoryFilters: true,
-	} );
-	setAttributes.mockClear();
-	fireEvent.click(
-		screen.getByText( 'Generate showcase', { selector: 'button' } )
-	);
-	rerender(
-		<Edit
-			attributes={ { ...attributes, enableCategoryFilters: true } }
-			setAttributes={ setAttributes }
-			clientId="catalog"
-		/>
-	);
+	const sidebar = within( screen.getByRole( 'complementary' ) );
+	expect( sidebar.queryAllByRole( 'checkbox' ) ).toHaveLength( 0 );
+	const examples = screen.getByRole( 'group', { name: 'Examples' } );
+	const display = screen.getByRole( 'group', { name: 'Display' } );
+	expect( examples.closest( 'aside' ) ).toBeNull();
+	expect( display.closest( 'aside' ) ).toBeNull();
+	expect( examples.closest( 'details' ) ).toBeNull();
 	expect(
-		screen.getByRole( 'dialog', { name: 'Review showcase' } )
-	).toBeTruthy();
-	rerender(
-		<Edit
-			attributes={ { ...attributes, includeStyles: false } }
-			setAttributes={ setAttributes }
-			clientId="catalog"
-		/>
+		screen
+			.getByText(
+				/Saving options alone does not change existing examples/
+			)
+			.closest( 'details' )
+	).toBeNull();
+	for ( const [ name, key ] of [
+		[ 'Include registered block styles', 'includeStyles' ],
+		[ 'Include supported inserter variations', 'includeVariations' ],
+	] ) {
+		fireEvent.click( within( examples ).getByRole( 'checkbox', { name } ) );
+		expect( setAttributes ).toHaveBeenLastCalledWith( { [ key ]: false } );
+	}
+	for ( const [ name, key, value ] of [
+		[ 'Show live design tokens', 'showTokens', false ],
+		[ 'Enable category filters', 'enableCategoryFilters', true ],
+	] ) {
+		fireEvent.click( within( display ).getByRole( 'checkbox', { name } ) );
+		expect( setAttributes ).toHaveBeenLastCalledWith( { [ key ]: value } );
+	}
+	expect( setAttributes ).toHaveBeenCalledTimes( 4 );
+	expect( window.BlockAlmanacEditor.generate ).not.toHaveBeenCalled();
+	expect( saved.specimens ).toEqual( [
+		{ id: 'saved:default', title: 'Saved example' },
+	] );
+	fireEvent.click(
+		sidebar.getByRole( 'button', { name: 'Saved specimens' } )
 	);
+	expect( sidebar.getByText( 'Saved example' ) ).toBeTruthy();
 	expect( screen.queryByRole( 'dialog' ) ).toBeNull();
-	rerender(
-		<Edit
-			attributes={ attributes }
-			setAttributes={ setAttributes }
-			clientId="catalog"
-		/>
-	);
-	expect( screen.queryByRole( 'dialog' ) ).toBeNull();
-	expect( setAttributes ).not.toHaveBeenCalled();
 } );
+
+test.each( [ 'includeStyles', 'includeVariations' ] )(
+	'external %s changes invalidate review and cannot resurrect it on undo, while display changes retain review',
+	( generationOption ) => {
+		window.BlockAlmanacEditor = {
+			generate: () => ( { specimens: [], coverage: [] } ),
+		};
+		window.BlockAlmanacDiscovery = {
+			diff: () => ( { added: [], removed: [], changed: [] } ),
+		};
+		const setAttributes = vi.fn();
+		const { rerender } = render(
+			<Edit
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				clientId="catalog"
+			/>
+		);
+		const categoryToggle = screen.getByRole( 'checkbox', {
+			name: 'Enable category filters',
+		} );
+		expect( categoryToggle.checked ).toBe( false );
+		fireEvent.click( categoryToggle );
+		expect( setAttributes ).toHaveBeenCalledWith( {
+			enableCategoryFilters: true,
+		} );
+		setAttributes.mockClear();
+		fireEvent.click(
+			screen.getByText( 'Generate showcase', { selector: 'button' } )
+		);
+		for ( const displayOptions of [
+			{ enableCategoryFilters: true },
+			{ showTokens: false },
+			{ enableCategoryFilters: true, showTokens: false },
+		] ) {
+			rerender(
+				<Edit
+					attributes={ { ...attributes, ...displayOptions } }
+					setAttributes={ setAttributes }
+					clientId="catalog"
+				/>
+			);
+			expect(
+				screen.getByRole( 'dialog', { name: 'Review showcase' } )
+			).toBeTruthy();
+		}
+		rerender(
+			<Edit
+				attributes={ { ...attributes, [ generationOption ]: false } }
+				setAttributes={ setAttributes }
+				clientId="catalog"
+			/>
+		);
+		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
+		rerender(
+			<Edit
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				clientId="catalog"
+			/>
+		);
+		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
+		expect( setAttributes ).not.toHaveBeenCalled();
+	}
+);
 
 test( 'coverage search and status filters do not edit the saved inventory', async () => {
 	const setAttributes = vi.fn();

@@ -27,14 +27,34 @@ function catalog_anchor( $prefix, $key ) {
  *
  * @param array $sections Rendered sections and their child targets.
  * @param bool  $filters  Whether category filtering is enabled.
+ * @param array $counts   Saved and admitted example totals; tokens are separate.
  * @return string Escaped navigation markup, or empty when nothing rendered.
  */
-function render_catalog_navigation( $sections, $filters = false ) {
+function render_catalog_navigation( $sections, $filters = false, $counts = array() ) {
 	if ( ! $sections ) {
 		return '';
 	}
 	$label = __( 'On this page', 'block-almanac' );
-	$html  = '<nav class="ba-navigation" aria-label="' . esc_attr( $label ) . '"><details class="ba-navigation-disclosure" open><summary>' . esc_html( $label ) . '</summary><ul>';
+	$html  = '<nav class="ba-navigation" aria-label="' . esc_attr( $label ) . '"><details class="ba-navigation-disclosure" open><summary>' . esc_html( $label ) . '</summary>';
+	if ( $counts ) {
+		/* translators: %d: Number of admitted, rendered examples. */
+		$summary = sprintf( _n( '%d example', '%d examples', $counts['rendered'], 'block-almanac' ), $counts['rendered'] );
+		if ( $counts['saved'] !== $counts['rendered'] ) {
+			/* translators: 1: Available examples, 2: Saved examples. */
+			$summary = sprintf( _n( '%1$d of %2$d saved example available', '%1$d of %2$d saved examples available', $counts['saved'], 'block-almanac' ), $counts['rendered'], $counts['saved'] );
+		}
+		$labels = array( $summary );
+		if ( $counts['block_types'] ) {
+			/* translators: %d: Distinct standalone block types, excluding pattern descendants. */
+			$labels[] = sprintf( _n( '%d block type', '%d block types', $counts['block_types'], 'block-almanac' ), $counts['block_types'] );
+		}
+		if ( $counts['patterns'] ) {
+			/* translators: %d: Admitted pattern examples, included in the example total. */
+			$labels[] = sprintf( _n( '%d pattern', '%d patterns', $counts['patterns'], 'block-almanac' ), $counts['patterns'] );
+		}
+		$html .= '<p class="ba-navigation-counts">' . implode( '<br>', array_map( 'esc_html', $labels ) ) . '</p>';
+	}
+	$html .= '<ul>';
 	foreach ( $sections as $section ) {
 		$category = $filters ? ' data-ba-category-link="' . esc_attr( $section['category'] ) . '"' : '';
 		$html    .= '<li' . $category . '><a href="' . esc_url( '#' . $section['id'] ) . '">' . esc_html( $section['label'] ) . '</a>';

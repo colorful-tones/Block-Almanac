@@ -47,6 +47,13 @@ Registered unsynced patterns may be explicitly opted in through block_almanac_pa
 
 == Changelog ==
 
+= Unreleased =
+* Give the editor a compact overview, always-visible responsive Examples/Display groups with all four configuration switches, and a distinct Generate/Refresh action row using native WordPress controls.
+* Separate display settings from example-generation choices; explain that refreshed examples still require Review, Apply and ordinary Save.
+* Clarify that category filters require at least two available categories and that patterns currently require developer opt-in.
+* Report admitted examples, distinct standalone block types and patterns in the frontend index, including available-versus-saved totals when examples are omitted.
+* Avoid accidental scroll containers around text-only previews with tight theme line heights while retaining horizontal containment for mixed/layout examples.
+
 = 0.3.4 =
 * Add an optional, default-off Enable category filters setting with All and the available Tokens/Blocks/Patterns choices; ordinary Save controls delivery.
 * Filter already-rendered sections and matching index entries without regenerating specimens or changing admission policies; preserve fragment/history focus and independent catalogs.

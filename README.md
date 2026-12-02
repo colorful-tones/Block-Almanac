@@ -6,10 +6,10 @@ A living front-end reference for your WordPress theme's blocks and design tokens
 
 1. Activate **Block Almanac**.
 2. Create a page and insert the **Block Almanac** block.
-3. Start with the defaults, or optionally use the block settings sidebar to choose whether to include live tokens, block styles and supported inserter variations.
+3. Start with the defaults, or use the visible **Examples** and **Display** sections inside the block. Examples controls styles/variations for the next refresh; Display controls live tokens and category filters. The sidebar retains diagnostic reports and the saved-example inventory, not configuration switches.
 4. Click **Generate showcase**, inspect additions/removals/changes and coverage in the review dialog, then **Apply showcase**. **Cancel**, the close button and Escape discard the proposal.
 5. Preview the actual front end, then save/publish the page as appropriate. WordPress's draft, private, password and publication controls own page visibility.
-6. Use **Refresh showcase** after changing plugins, allowed/hidden blocks or available styles. Review and apply the diff, then update the page.
+6. Use **Refresh showcase** after changing example-generation options, plugins, allowed/hidden blocks or available styles. Review and apply the diff, then update the page. Changing generation options and saving alone does not replace existing examples.
 
 In the review dialog, expand the **Added**, **Removed** or **Changed** counts to inspect example names in a two-column list that becomes one column on narrow screens. Empty change groups are omitted. Each group's **Show technical identifiers** checkbox reveals identifiers beside their names, wrapping underneath when needed; older examples without a title fall back to their identifier without duplicating it. Apply and Cancel stay visible while scrolling through long reviews. These presentation choices do not change which examples are generated or the checks required before applying them.
 
@@ -21,9 +21,13 @@ Generation never publishes automatically. Applying a refresh changes the editor 
 
 The rendered Almanac has separate **Design tokens**, **Blocks** and **Patterns** sections when their content is available. Block examples are grouped by block type; pattern examples retain their reviewed composition. The **On this page** index links to sections, token families and block/pattern groups. Unavailable or rejected specimens do not produce navigation entries.
 
+The index also reports the whole showcase's admitted example total and distinct standalone block types. Styles and variations count as separate examples of one type; each pattern counts as one example, not its nested blocks. Live token swatches are separate and do not inflate the example count. These totals stay tied to the full showcase when visitors filter categories. If current safety/availability rules omit saved examples and at least one category remains, the summary reports available versus saved totals rather than claiming all saved examples rendered. If no category remains (all examples are unavailable and tokens are off), no index or count summary is shown. Compare against the saved editor summary, not an unsaved draft or the discovery inventory.
+
 When the catalog has at least 1000 CSS pixels of content width, the index sits in a sticky sidebar. Narrower catalogs use a compact native disclosure above the content; selecting a destination closes that mobile disclosure and moves focus to the target. This depends on the catalog's available space, not just the viewport, so narrow theme templates do not inherit a cramped sidebar. All specimens are rendered once and remain in the document; navigation never refreshes the showcase. Printing omits the index.
 
-Optionally turn on **Enable category filters** in the block settings sidebar, then save the page. It is off by default and does not require regenerating the showcase or invalidate a pending generation review. When at least two categories render, readers get native **All / Tokens / Blocks / Patterns** filter buttons; unavailable categories are omitted, and **All** is initially selected. Selecting a category hides the other sections and their index entries without recreating specimens. Selection belongs to that catalog's current page view, not saved content or visitor storage. A fragment/history destination in a hidden category restores All and exposes/focuses the target; selecting a filter clears an existing fragment only if its destination would become hidden.
+Optionally turn on **Enable category filters** in the block's **Display** section, then save the page. It is off by default and does not require regenerating the showcase or invalidate a pending generation review. When at least two categories render, readers get native **All / Tokens / Blocks / Patterns** filter buttons; unavailable categories are omitted, and **All** is initially selected. Selecting a category hides the other sections and their index entries without recreating specimens. Selection belongs to that catalog's current page view, not saved content or visitor storage. A fragment/history destination in a hidden category restores All and exposes/focuses the target; selecting a filter clears an existing fragment only if its destination would become hidden.
+
+With tokens off and no opted-in patterns, only Blocks is available, so no filter buttons are shown even if the setting is enabled. Patterns are currently an optional developer integration, not automatically included from the active theme; see the registered-pattern contract below.
 
 Ordinary fragment links and native disclosures work without JavaScript; all categories stay visible and filter controls remain hidden. The small dependency-free frontend script adjusts the index to available width, opens/focuses jump targets and optionally filters categories. Printing shows every category regardless of the screen selection, without resetting that selection afterward. Theme specimen styles and native interaction scripts remain authoritative. Themes with fixed headers can override `--ba-sticky-offset` on `.block-almanac`; the WordPress admin-bar height is included by default.
 
@@ -90,6 +94,8 @@ Native providers support saved-markup and dynamic blocks through the same pipeli
 - **Limits:** custom inserters, asynchronous rules and proprietary/client-only descendant policies have no universal discovery API. Reuse the explicit Almanac policy filter where needed. Unregistration/provider withdrawal or global exclusions omit saved specimens at render time; newly available blocks still require Generate → Review → Apply → ordinary Save/Update.
 
 ## Opted-in registered patterns
+
+This is currently a developer-configured integration. A fresh installation does not automatically include theme patterns, and there is no general-purpose pattern picker in Almanac.
 
 Add exact registered pattern names from a site-owned plugin or MU-plugin:
 

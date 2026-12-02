@@ -85,6 +85,7 @@ foreach ( $navigation_links[1] as $target ) {
 }
 $check( $navigation_targets_valid, 'Each token and block navigation link has exactly one rendered target' );
 $check( ! str_contains( $navigation_html, 'Rejected navigation probe' ) && ! str_contains( $navigation_html, 'missing/navigation-probe' ), 'Rejected specimens do not leak names or dead navigation entries' );
+$check( str_contains( $navigation_html, '2 of 3 saved examples available' ) && str_contains( $navigation_html, '1 block type' ), 'Navigation counts admitted examples separately from saved records and unique block types' );
 $combined_catalogs = $navigation_html . $render_catalog( $navigation_attributes );
 preg_match_all( '/\bid="([^"]+)"/', $combined_catalogs, $catalog_ids );
 $check( count( $catalog_ids[1] ) === count( array_unique( $catalog_ids[1] ) ), 'Multiple catalogs and slug-like identities retain unique IDs' );
@@ -133,6 +134,7 @@ $single_category = $render_catalog(
 	)
 );
 $check( ! str_contains( $single_category, 'data-ba-category' ), 'One-category catalogs omit redundant filter controls even when opted in' );
+$check( str_contains( $single_category, '2 of 3 saved examples available' ), 'Category controls do not change the admitted example total' );
 
 $render = static function ( $content ) use ( $render_catalog ) {
 	return $render_catalog(
@@ -428,6 +430,7 @@ try {
 		)
 	);
 	$check( str_contains( $pattern_category_html, 'data-ba-category-filter="patterns"' ) && ! str_contains( $pattern_category_html, 'data-ba-category-filter="blocks"' ), 'Opted-in patterns participate in category views without inventing a Blocks category' );
+	$check( str_contains( $pattern_category_html, '1 example' ) && str_contains( $pattern_category_html, '1 pattern' ) && ! str_contains( $pattern_category_html, 'block type' ), 'Pattern examples count once without counting their child blocks or token swatches' );
 	unregister_block_pattern( $pattern_name );
 	register_block_pattern(
 		$pattern_name,

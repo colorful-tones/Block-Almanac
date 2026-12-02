@@ -8,7 +8,6 @@ import {
 	Modal,
 	Notice,
 	PanelBody,
-	ToggleControl,
 	ToolbarButton,
 	ToolbarGroup,
 } from '@wordpress/components';
@@ -24,18 +23,6 @@ import { reviewReducer } from './review-state.cjs';
 import CatalogSummary from './catalog-summary';
 import Coverage from './coverage';
 import ReviewChanges from './review-changes';
-
-const options = [
-	[ 'showTokens', __( 'Show live design tokens', 'block-almanac' ) ],
-	[
-		'includeStyles',
-		__( 'Include registered block styles', 'block-almanac' ),
-	],
-	[
-		'includeVariations',
-		__( 'Include supported inserter variations', 'block-almanac' ),
-	],
-];
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
 	const [ review, dispatch ] = useReducer( reviewReducer, null );
@@ -64,9 +51,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		}
 	}, [ patternsRequested ] );
 	const saved = attributes.specimens || [];
-	const signature = JSON.stringify(
-		options.map( ( [ key ] ) => attributes[ key ] )
-	);
+	const signature = JSON.stringify( [
+		attributes.includeStyles,
+		attributes.includeVariations,
+	] );
 	useEffect( () => {
 		dispatch( { type: 'options' } );
 	}, [ signature ] );
@@ -154,33 +142,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				</ToolbarGroup>
 			</BlockControls>
 			<InspectorControls>
-				<PanelBody title={ __( 'Showcase settings', 'block-almanac' ) }>
-					{ options.map( ( [ key, title ] ) => (
-						<ToggleControl
-							key={ key }
-							label={ title }
-							checked={ attributes[ key ] }
-							onChange={ ( value ) => {
-								setAttributes( { [ key ]: value } );
-								dispatch( { type: 'options' } );
-							} }
-						/>
-					) ) }
-					<ToggleControl
-						label={ __(
-							'Enable category filters',
-							'block-almanac'
-						) }
-						help={ __(
-							'Offer All, Tokens, Blocks and Patterns buttons on the front end. This does not change which examples are included.',
-							'block-almanac'
-						) }
-						checked={ !! attributes.enableCategoryFilters }
-						onChange={ ( value ) =>
-							setAttributes( { enableCategoryFilters: value } )
-						}
-					/>
-				</PanelBody>
 				<PanelBody
 					title={ __( 'Coverage and exclusions', 'block-almanac' ) }
 					initialOpen={ false }
@@ -214,6 +175,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					savedCount={ saved.length }
 					coverageCount={ ( attributes.coverage || [] ).length }
 					onRefresh={ refresh }
+					includeStyles={ attributes.includeStyles }
+					includeVariations={ attributes.includeVariations }
+					showTokens={ attributes.showTokens }
+					enableCategoryFilters={ attributes.enableCategoryFilters }
+					onOptionsChange={ setAttributes }
 					onCoverage={ () => setCoverageOpen( true ) }
 				/>
 				{ error && (

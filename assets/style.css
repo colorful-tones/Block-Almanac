@@ -36,6 +36,15 @@
 	overflow-x: auto;
 }
 
+/* Tight theme line heights can put glyph ink outside text line boxes.
+ * Text-only previews need flow containment, not an accidental scroll container.
+ * Keep horizontal scrolling for mixed/layout previews such as nonwrapping rows.
+ */
+.block-almanac .ba-preview:not(:has(> :not(p, h1, h2, h3, h4, h5, h6))) {
+	display: flow-root;
+	overflow: visible;
+}
+
 .block-almanac .ba-token-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
@@ -138,6 +147,12 @@
 	margin: 0;
 	padding: 0;
 	list-style: none;
+}
+
+.block-almanac .ba-navigation-counts {
+	margin-block: 0.5rem 1rem;
+	font-size: inherit;
+	line-height: inherit;
 }
 
 .block-almanac .ba-navigation li {
