@@ -45,6 +45,12 @@ Registered unsynced patterns may be explicitly opted in through block_almanac_pa
 
 == Changelog ==
 
+= Unreleased =
+* Show readable example names in compact, expandable, responsive two-column review lists, with optional inline technical identifiers.
+* Keep Apply and Cancel visible while scrolling long reviews; preserve existing pattern warnings and stale-proposal checks.
+* Match coverage reports to the review dialog with compact spacing, larger text, responsive rows, status counts and distinct warning styling; retain existing search behavior.
+* Make coverage counts single-select status filters that combine with search, retain full-inventory totals and reset when the report closes.
+
 = 0.3.1 =
 * Clarify first-use guidance and review/apply/save steps; place actions after the compact placeholder guidance.
 * Add the Typesetter block icon and editor-only Allo wordmark while retaining native WordPress controls and theme-owned frontend styling.

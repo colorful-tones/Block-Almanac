@@ -1,5 +1,11 @@
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+	fireEvent,
+	render,
+	screen,
+	waitFor,
+	within,
+} from '@testing-library/react';
 import Edit from '../src/edit';
 
 beforeAll( () => {
@@ -40,7 +46,11 @@ afterEach( () => {
 
 test( 'generation reviews changes and warnings before applying the snapshot', () => {
 	const pending = {
-		specimens: [ { id: 'core/paragraph:default', title: 'Paragraph' } ],
+		specimens: [
+			{ id: 'core/paragraph:default', title: 'Paragraph' },
+			{ id: 'changed:default', title: 'Updated example' },
+			{ id: 'legacy:default' },
+		],
 		coverage: [
 			{
 				name: 'custom/card',
@@ -52,7 +62,7 @@ test( 'generation reviews changes and warnings before applying the snapshot', ()
 	window.BlockAlmanacEditor = { generate: vi.fn( () => pending ) };
 	window.BlockAlmanacDiscovery = {
 		diff: () => ( {
-			added: [ 'core/paragraph:default' ],
+			added: [ 'core/paragraph:default', 'legacy:default' ],
 			removed: [ 'old:default' ],
 			changed: [ 'changed:default' ],
 		} ),
@@ -60,28 +70,58 @@ test( 'generation reviews changes and warnings before applying the snapshot', ()
 	const setAttributes = vi.fn();
 	render(
 		<Edit
-			attributes={ attributes }
+			attributes={ {
+				...attributes,
+				specimens: [
+					{ id: 'old:default', title: 'Removed example' },
+					{ id: 'changed:default', title: 'Original example' },
+				],
+			} }
 			setAttributes={ setAttributes }
 			clientId="catalog"
 		/>
 	);
 	expect( window.BlockAlmanacEditor.generate ).not.toHaveBeenCalled();
 	fireEvent.click(
-		screen.getByText( 'Generate showcase', { selector: 'button' } )
+		screen.getByText( 'Refresh showcase', { selector: 'button' } )
 	);
+	const dialog = within(
+		screen.getByRole( 'dialog', { name: 'Review refresh' } )
+	);
+	for ( const label of [ 'Added (2)', 'Removed (1)', 'Changed (1)' ] ) {
+		const summary = dialog.getByText( label, { selector: 'summary' } );
+		expect( summary.parentElement.open ).toBe( false );
+		fireEvent.click( summary );
+	}
+	expect( dialog.getByText( 'Paragraph' ) ).toBeTruthy();
+	expect( dialog.getByText( 'Removed example' ) ).toBeTruthy();
+	expect( dialog.getByText( 'Updated example' ) ).toBeTruthy();
+	expect( dialog.queryByText( 'Original example' ) ).toBeNull();
+	const added = within(
+		dialog.getByText( 'Added (2)', { selector: 'summary' } ).parentElement
+	);
+	expect( added.getByText( 'legacy:default' ) ).toBeTruthy();
+	const identifiers = added.getByRole( 'checkbox', {
+		name: 'Show technical identifiers',
+	} );
+	expect( identifiers.checked ).toBe( false );
+	expect( added.queryByText( 'core/paragraph:default' ) ).toBeNull();
+	fireEvent.click( identifiers );
+	expect( identifiers.checked ).toBe( true );
 	expect(
-		screen.getByRole( 'dialog', { name: 'Review showcase' } )
+		within( added.getByText( 'Paragraph' ).closest( 'li' ) ).getByText(
+			'core/paragraph:default',
+			{ selector: 'code' }
+		)
 	).toBeTruthy();
-	expect(
-		screen.getByRole( 'heading', { name: 'Added (1)', level: 2 } )
-	).toBeTruthy();
-	expect( screen.getByText( 'core/paragraph:default' ) ).toBeTruthy();
-	expect( screen.getByText( 'old:default' ) ).toBeTruthy();
-	expect( screen.getByText( 'changed:default' ) ).toBeTruthy();
+	expect( added.getAllByText( 'legacy:default' ) ).toHaveLength( 1 );
+	expect( dialog.queryByText( 'old:default' ) ).toBeNull();
+	fireEvent.click( identifiers );
+	expect( added.queryByText( 'core/paragraph:default' ) ).toBeNull();
 	fireEvent.click(
-		screen.getByText( 'Coverage and exclusions', { selector: 'summary' } )
+		dialog.getByText( 'Coverage and exclusions', { selector: 'summary' } )
 	);
-	expect( screen.getByText( /Provider required/ ) ).toBeTruthy();
+	expect( dialog.getByText( /Provider required/ ) ).toBeTruthy();
 	expect( setAttributes ).not.toHaveBeenCalled();
 	fireEvent.click( screen.getByRole( 'button', { name: 'Apply showcase' } ) );
 	expect( setAttributes ).toHaveBeenCalledWith( pending );
@@ -148,7 +188,7 @@ test( 'external option changes invalidate review and cannot resurrect it on undo
 	expect( setAttributes ).not.toHaveBeenCalled();
 } );
 
-test( 'coverage search filters the saved inventory without editing it', () => {
+test( 'coverage search and status filters do not edit the saved inventory', async () => {
 	const setAttributes = vi.fn();
 	const coverage = [
 		{ name: 'core/paragraph', status: 'previewed' },
@@ -166,6 +206,14 @@ test( 'coverage search filters the saved inventory without editing it', () => {
 		/>
 	);
 	fireEvent.click( screen.getByRole( 'button', { name: 'View coverage' } ) );
+	const all = screen.getByRole( 'button', { name: 'All 2' } );
+	const unsupported = screen.getByRole( 'button', { name: 'unsupported 1' } );
+	const previewed = screen.getByRole( 'button', { name: 'previewed 1' } );
+	expect( all.getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+	fireEvent.click( unsupported );
+	expect( unsupported.getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+	expect( all.getAttribute( 'aria-pressed' ) ).toBe( 'false' );
+	expect( screen.queryByText( 'core/paragraph' ) ).toBeNull();
 	for ( const value of [ 'CUSTOM/CARD', 'unsupported', 'provider' ] ) {
 		fireEvent.change(
 			screen.getByLabelText( 'Search blocks and patterns' ),
@@ -175,16 +223,56 @@ test( 'coverage search filters the saved inventory without editing it', () => {
 		);
 		expect( screen.getByText( 'custom/card' ) ).toBeTruthy();
 		expect( screen.queryByText( 'core/paragraph' ) ).toBeNull();
+		expect( screen.getByRole( 'status' ).textContent ).toBe(
+			'1 of 2 items'
+		);
 	}
 	fireEvent.change( screen.getByLabelText( 'Search blocks and patterns' ), {
 		target: { value: 'no-match' },
 	} );
 	expect( screen.queryByText( 'custom/card' ) ).toBeNull();
+	expect(
+		screen.getByText( 'No items match the current filters.' )
+	).toBeTruthy();
 	fireEvent.change( screen.getByLabelText( 'Search blocks and patterns' ), {
 		target: { value: '' },
 	} );
+	expect( screen.queryByText( 'core/paragraph' ) ).toBeNull();
+	expect( screen.getByRole( 'status' ).textContent ).toBe( '1 of 2 items' );
+	fireEvent.click( unsupported );
+	expect( all.getAttribute( 'aria-pressed' ) ).toBe( 'true' );
 	expect( screen.getByText( 'core/paragraph' ) ).toBeTruthy();
+	fireEvent.click( previewed );
+	expect( screen.queryByText( 'custom/card' ) ).toBeNull();
+	fireEvent.change( screen.getByLabelText( 'Search blocks and patterns' ), {
+		target: { value: 'provider' },
+	} );
+	expect( screen.getByRole( 'status' ).textContent ).toBe( '0 of 2 items' );
+	expect( previewed.getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+	fireEvent.click( all );
 	expect( screen.getByText( 'custom/card' ) ).toBeTruthy();
+	expect( screen.queryByText( 'core/paragraph' ) ).toBeNull();
+	expect(
+		screen.getByRole( 'button', { name: 'previewed 1' } )
+	).toBeTruthy();
+	expect(
+		within( screen.getByText( 'custom/card' ).closest( 'li' ) ).getByText(
+			'Provider required'
+		)
+	).toBeTruthy();
+	fireEvent.click( unsupported );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Close' } ) );
+	await waitFor( () => expect( screen.queryByRole( 'dialog' ) ).toBeNull() );
+	fireEvent.click( screen.getByRole( 'button', { name: 'View coverage' } ) );
+	expect(
+		screen
+			.getByRole( 'button', { name: 'All 2' } )
+			.getAttribute( 'aria-pressed' )
+	).toBe( 'true' );
+	expect( screen.getByLabelText( 'Search blocks and patterns' ).value ).toBe(
+		''
+	);
+	expect( screen.getByRole( 'status' ).textContent ).toBe( '2 of 2 items' );
 	expect( setAttributes ).not.toHaveBeenCalled();
 } );
 

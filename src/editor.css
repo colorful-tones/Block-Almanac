@@ -39,6 +39,210 @@
 	overflow-wrap: anywhere;
 }
 
+.ba-review,
+.ba-coverage {
+	--ba-modal-header-height: 56px;
+}
+
+.ba-review .components-modal__header,
+.ba-coverage .components-modal__header {
+	height: var(--ba-modal-header-height);
+	padding-block: 16px;
+}
+
+.ba-review .components-modal__content,
+.ba-coverage .components-modal__content {
+	margin-top: var(--ba-modal-header-height);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.ba-review p,
+.ba-review li,
+.ba-review summary,
+.ba-coverage p,
+.ba-coverage li {
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.ba-review .ba-review-total {
+	margin: 0 0 8px;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.ba-review-total + p {
+	margin: 0 0 16px;
+}
+
+.ba-review-changes {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-block: 16px;
+}
+
+.ba-review-change-group > summary,
+.ba-review-coverage > summary {
+	cursor: pointer;
+	padding: 10px 12px;
+	border-radius: 2px;
+	background: #f6f7f7;
+	color: var(--wp-admin-theme-color, #3858e9);
+	font-weight: 600;
+}
+
+.ba-review-coverage {
+	margin-block-end: 16px;
+}
+
+.ba-review-group-options {
+	margin-block: 12px;
+}
+
+.ba-review-examples,
+.ba-coverage-items {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ba-review-examples li,
+.ba-coverage-items > li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 8px;
+	min-width: 0;
+	margin: 0;
+	padding-block: 8px;
+	border-bottom: 1px solid #dcdcde;
+	overflow-wrap: anywhere;
+}
+
+.ba-review-examples code,
+.ba-coverage-item-heading code {
+	max-width: 100%;
+	padding: 0;
+	background: none;
+	color: #50575e;
+	font-size: 13px;
+}
+
+.ba-coverage-report .ba-coverage-intro {
+	margin: 0 0 12px;
+}
+
+.ba-review-coverage > .ba-coverage-report {
+	margin-block-start: 12px;
+}
+
+.ba-coverage-counts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 16px;
+	padding: 0;
+	list-style: none;
+}
+
+.ba-coverage-counts li {
+	display: flex;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.ba-coverage-counts .components-button {
+	gap: 8px;
+	height: auto;
+	min-height: 36px;
+	padding: 6px 10px;
+	font-size: 14px;
+	white-space: normal;
+}
+
+.ba-coverage-counts .components-button:not(.is-primary) {
+	background: #f6f7f7;
+}
+
+.ba-coverage-counts strong {
+	color: inherit;
+}
+
+.ba-coverage-report .ba-coverage-results {
+	margin-block: 12px;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.ba-coverage-items > li {
+	display: block;
+}
+
+.ba-coverage-item-heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 8px;
+}
+
+.ba-coverage-item-heading code {
+	font-size: 14px;
+}
+
+.ba-coverage-status {
+	max-width: 100%;
+	padding: 2px 6px;
+	border-radius: 2px;
+	background: #f0f0f0;
+	color: #50575e;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.ba-coverage-status[data-status="previewed"] {
+	color: var(--wp-admin-theme-color, #3858e9);
+}
+
+.ba-coverage-report .ba-coverage-warning {
+	margin: 6px 0 0;
+	padding: 6px 8px;
+	border-inline-start: 3px solid #dba617;
+	background: #fcf9e8;
+	color: #3c434a;
+}
+
+@media (max-width: 600px) {
+
+	.ba-review-examples,
+	.ba-coverage-items {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/*
+ * WordPress 6.8 predates WPDS; the default wp-scripts build does not
+ * inject token fallbacks.
+ */
+/* stylelint-disable plugin-wpds/no-token-fallback-values */
+.ba-review-footer {
+	position: sticky;
+	bottom: calc(-1 * var(--wpds-dimension-padding-2xl, 24px));
+	z-index: 1;
+	padding-block: 12px;
+	border-top: 1px solid var(--wpds-color-stroke-surface-neutral, #ddd);
+	background: var(--wpds-color-background-surface-neutral-strong, #fff);
+}
+/* stylelint-enable plugin-wpds/no-token-fallback-values */
+
+.ba-review-footer p {
+	margin: 0 0 12px;
+}
+
 .ba-review .ba-pattern-warning {
 	border-inline-start: 4px solid #b77900;
 	background-color: #fff4ce;

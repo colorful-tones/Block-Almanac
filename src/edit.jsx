@@ -12,12 +12,18 @@ import {
 	ToolbarButton,
 	ToolbarGroup,
 } from '@wordpress/components';
-import { useEffect, useReducer, useState } from '@wordpress/element';
+import {
+	createInterpolateElement,
+	useEffect,
+	useReducer,
+	useState,
+} from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { update } from '@wordpress/icons';
 import { reviewReducer } from './review-state.cjs';
 import CatalogSummary from './catalog-summary';
 import Coverage from './coverage';
+import ReviewChanges from './review-changes';
 
 const options = [
 	[ 'showTokens', __( 'Show live design tokens', 'block-almanac' ) ],
@@ -213,7 +219,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					className="ba-review"
 					size="large"
 				>
-					<p>
+					<p className="ba-review-total">
 						{ sprintf(
 							/* translators: %d: Number of proposed examples. */ _n(
 								'%d example proposed',
@@ -225,9 +231,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						) }
 					</p>
 					<p>
-						{ __(
-							'Apply adds this proposal to the editor. Then save the page and use Preview to see the examples. Cancel leaves your showcase unchanged.',
-							'block-almanac'
+						{ createInterpolateElement(
+							__(
+								'<strong>Apply</strong> adds this proposal to the editor. Then <strong>save the page</strong> and use Preview to see the examples. Cancel leaves your showcase unchanged.',
+								'block-almanac'
+							),
+							{ strong: <strong /> }
 						) }
 					</p>
 					{ unresolvedPatterns && (
@@ -265,58 +274,49 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						! changes.changed.length && (
 							<Notice status="info" isDismissible={ false }>
 								{ __(
-									'No structural specimen changes. Applying can still update coverage and exclusions.',
+									'The example content is unchanged. Applying can still update coverage and exclusions.',
 									'block-almanac'
 								) }
 							</Notice>
 						) }
-					{ [
-						[ 'added', __( 'Added', 'block-almanac' ) ],
-						[ 'removed', __( 'Removed', 'block-almanac' ) ],
-						[ 'changed', __( 'Changed', 'block-almanac' ) ],
-					].map( ( [ kind, title ] ) => (
-						<section key={ kind }>
-							<h2>
-								{ title }
-								{ ' (' }
-								{ changes[ kind ].length }
-								{ ')' }
-							</h2>
-							<ul>
-								{ changes[ kind ].map( ( id ) => (
-									<li key={ id }>
-										<code>{ id }</code>
-									</li>
-								) ) }
-							</ul>
-						</section>
-					) ) }
-					<details>
+					<ReviewChanges
+						changes={ changes }
+						saved={ saved }
+						proposed={ pending.specimens }
+					/>
+					<details className="ba-review-coverage">
 						<summary>
 							{ __( 'Coverage and exclusions', 'block-almanac' ) }
 						</summary>
 						<Coverage rows={ pending.coverage } />
 					</details>
-					<p>
-						{ __(
-							'Applying does not save or publish the page. Its visibility is controlled by the page’s WordPress settings.',
-							'block-almanac'
-						) }
-					</p>
-					<div className="ba-review-actions">
-						<Button
-							variant="primary"
-							onClick={ apply }
-							disabled={ unresolvedPatterns }
-						>
-							{ __( 'Apply showcase', 'block-almanac' ) }
-						</Button>
-						<Button
-							variant="tertiary"
-							onClick={ () => dispatch( { type: 'options' } ) }
-						>
-							{ __( 'Cancel', 'block-almanac' ) }
-						</Button>
+					<div className="ba-review-footer">
+						<p>
+							{ createInterpolateElement(
+								__(
+									'<em>Applying does not save or publish the page.</em> Its visibility is controlled by the page’s WordPress settings.',
+									'block-almanac'
+								),
+								{ em: <em /> }
+							) }
+						</p>
+						<div className="ba-review-actions">
+							<Button
+								variant="primary"
+								onClick={ apply }
+								disabled={ unresolvedPatterns }
+							>
+								{ __( 'Apply showcase', 'block-almanac' ) }
+							</Button>
+							<Button
+								variant="tertiary"
+								onClick={ () =>
+									dispatch( { type: 'options' } )
+								}
+							>
+								{ __( 'Cancel', 'block-almanac' ) }
+							</Button>
+						</div>
 					</div>
 				</Modal>
 			) }
