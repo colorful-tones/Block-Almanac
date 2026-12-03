@@ -1,6 +1,6 @@
 # Block Almanac
 
-A living front-end reference for your WordPress theme's blocks and design tokens, with reviewed showcase updates. **Version 0.3.4 — early MVP, not a WordPress.org-ready release.**
+A living front-end reference for your WordPress theme's blocks and design tokens, with reviewed showcase updates. **Version 0.3.5 — early MVP, not a WordPress.org-ready release.**
 
 ## Use it
 
@@ -122,7 +122,7 @@ Run `pnpm package` from a prepared checkout to build the editor and create `bloc
 
 Packaging uses the existing WordPress scripts tool and the explicit `package.json` file allowlist. The ZIP has one `block-almanac/` root and includes runtime PHP/assets, editor build/source, package/lock metadata, documentation and GPL license text. It excludes local `.ai/` notes, Git data, dependencies, tests, agent instructions and development-only configuration. The generated ZIP is Git-ignored; Node/pnpm/Composer are not required on the destination site.
 
-This is a development snapshot, not a tagged release or WordPress.org submission. Version metadata is 0.3.4; changes are recorded in `readme.txt`. The ZIP does not contain Noma/ACF test bridges, fixtures or licensed plugins. A clean install therefore demonstrates the core-block/token workflow; custom providers and patterns require explicit site-owned integration.
+This is a development snapshot, not a tagged release or WordPress.org submission. Version metadata is 0.3.5; changes are recorded in `readme.txt`. The ZIP does not contain Noma/ACF test bridges, fixtures or licensed plugins. A clean install therefore demonstrates the core-block/token workflow; custom providers and patterns require explicit site-owned integration.
 
 The editor uses JSX modules and the default `@wordpress/scripts` build/lint configuration. Use Node 24 LTS and the pinned pnpm 9.15.0 package manager. The lockfile records the development toolchain; WordPress supplies runtime React and editor packages (they are externalized, not bundled).
 

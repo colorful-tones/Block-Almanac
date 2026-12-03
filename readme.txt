@@ -2,7 +2,7 @@
 Tags: blocks, style guide, theme, design tokens
 Requires at least: 6.8
 Requires PHP: 8.1
-Stable tag: 0.3.4
+Stable tag: 0.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,7 +47,7 @@ Registered unsynced patterns may be explicitly opted in through block_almanac_pa
 
 == Changelog ==
 
-= Unreleased =
+= 0.3.5 =
 * Give the editor a compact overview, always-visible responsive Examples/Display groups with all four configuration switches, and a distinct Generate/Refresh action row using native WordPress controls.
 * Separate display settings from example-generation choices; explain that refreshed examples still require Review, Apply and ordinary Save.
 * Clarify that category filters require at least two available categories and that patterns currently require developer opt-in.
