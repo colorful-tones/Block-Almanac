@@ -21,6 +21,8 @@ $check      = static function ( $condition, $message ) use ( &$assertions ) {
 	echo "PASS: {$message}\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI assertion, not browser output.
 };
 $check( function_exists( 'BlockAlmanac\\render_catalog' ), 'Native catalog renderer exists' );
+$editor_script = wp_scripts()->registered['block-almanac-editor'] ?? null;
+$check( $editor_script && 'block-almanac' === $editor_script->textdomain && in_array( 'wp-i18n', $editor_script->deps, true ), 'Editor script registers its translation domain and WordPress i18n dependency' );
 $render_catalog = static function ( $attributes ) {
 	// Use WordPress's real callback context, including block supports on older core.
 	return render_block(

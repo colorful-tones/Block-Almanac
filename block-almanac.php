@@ -45,6 +45,7 @@ function register_catalog() {
 	);
 	$editor_asset = require __DIR__ . '/build/index.asset.php';
 	wp_register_script( 'block-almanac-editor', $url . 'build/index.js', array_merge( array( 'block-almanac-generator' ), $editor_asset['dependencies'] ), $editor_asset['version'], true );
+	wp_set_script_translations( 'block-almanac-editor', 'block-almanac' );
 	wp_register_style( 'block-almanac-style', $url . 'assets/style.css', array(), filemtime( __DIR__ . '/assets/style.css' ) );
 	wp_register_script( 'block-almanac-navigation', $url . 'assets/navigation.js', array(), filemtime( __DIR__ . '/assets/navigation.js' ), true );
 	wp_register_style( 'block-almanac-editor-style', $url . 'build/index.css', array( 'wp-components' ), filemtime( __DIR__ . '/build/index.css' ) );

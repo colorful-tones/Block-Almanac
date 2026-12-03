@@ -1,6 +1,8 @@
 === Block Almanac ===
+Contributors: colorfultones
 Tags: blocks, style guide, theme, design tokens
 Requires at least: 6.8
+Tested up to: 7.1
 Requires PHP: 8.1
 Stable tag: 0.3.5
 License: GPLv2 or later
@@ -46,6 +48,10 @@ The 0.3.3 navigation refinement was checked on WordPress 7.2-RC4 / PHP 8.4.27 wi
 Registered unsynced patterns may be explicitly opted in through block_almanac_patterns. They retain authored styling, use reviewed saved snapshots and share recursive safety/governance limits. Load WordPress's native Patterns tab before generation; Almanac does not fetch the catalog itself. Apply is disabled while the registered catalog/source cannot be verified. User-created/synced patterns, live bindings/references, anchored compositions and template-specific sources remain outside this first slice. See README.md for the integration contract.
 
 == Changelog ==
+
+= Unreleased =
+* Register editor-script translation loading with WordPress.
+* Declare the tested WordPress 7.1 series; this is not a claim of full compatibility coverage or directory approval.
 
 = 0.3.5 =
 * Give the editor a compact overview, always-visible responsive Examples/Display groups with all four configuration switches, and a distinct Generate/Refresh action row using native WordPress controls.
