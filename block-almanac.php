@@ -5,7 +5,7 @@
  * Version: 0.3.5
  * Requires at least: 6.8
  * Requires PHP: 8.1
- * Author: Noma Digital
+ * Author: colorful-tones
  * License: GPL-2.0-or-later
  * Text Domain: block-almanac
  *

@@ -1,5 +1,5 @@
 === Block Almanac ===
-Contributors: colorfultones
+Contributors: colorful-tones
 Tags: blocks, style guide, theme, design tokens
 Requires at least: 6.8
 Tested up to: 7.1
@@ -12,46 +12,79 @@ A living front-end reference for your theme's blocks and design tokens, with rev
 
 == Description ==
 
-Early development MVP. Insert the Block Almanac block into a page, generate examples, review and apply changes, then use WordPress's normal save/publish controls.
+See how your theme's blocks look together, with its colors, typography and spacing in one reference page.
 
-The catalog uses native frontend block rendering, an explicit safe core-block subset and developer-approved specimen providers with mandatory attribute validation. It reports unsupported/contextual blocks instead of executing arbitrary callbacks. Theme design tokens remain live; changes to the specimen set require refreshing and saving the page.
+Add the Block Almanac block to an ordinary WordPress page. Generate examples, review the proposal and apply it to the editor. Save the page when you are ready. WordPress's normal page settings control who can see the reference.
+
+Block Almanac can:
+
+* Generate examples for supported core blocks, including registered block styles and supported inserter variations.
+* Display live theme colors, gradients, typography, spacing and shadows.
+* Show added, removed and changed examples before you refresh a saved reference.
+* Group examples with jump links and optional category filters.
+* Report unsupported blocks and exclusions in a searchable coverage report.
+
+Examples use WordPress's native frontend rendering and the active theme's styles. Theme styling and live tokens follow the site; replacing the saved examples requires Refresh, Review, Apply and an ordinary page save.
+
+Developers can opt in custom block specimens and registered patterns through PHP filters. Custom providers require attribute validation. ACF is optional; the adapter supports inline-data ACF Blocks v3 specimens. See README.md for the integration contracts and limits.
+
+This is an early development release. It is not yet ready for WordPress.org submission.
 
 == Installation ==
 
-1. Place the plugin in wp-content/plugins/block-almanac.
-2. Activate Block Almanac.
-3. Insert the Block Almanac block into a new page.
-4. Generate, review and apply the showcase. Preview before publishing.
+1. Upload the complete plugin ZIP through Plugins > Add New Plugin > Upload Plugin, then activate Block Almanac. You can also place the plugin folder in wp-content/plugins/block-almanac.
+2. Create a page and insert the Block Almanac block.
+3. Choose Generate showcase, review the proposed examples and choose Apply showcase.
+4. Choose the page visibility, save it and view the reference. Use private visibility if the page should not be public.
+
+Start with the defaults. Examples settings control the next generation; Display settings control live tokens and optional category filters. You do not need ACF, Node or Composer to use the packaged plugin.
 
 == Frequently Asked Questions ==
 
 = Does it support every installed block? =
 
-No. The editor inventories registrations and explains exclusions. It renders a safe core-block subset plus explicitly approved static/dynamic native providers and inline-data ACF Blocks v3 providers. ACF v2/other block generations are unavailable even with provider approval; ACF's block version is independent of WordPress apiVersion. Provider approval never overrides supported block-governance policies. Arbitrary third-party callbacks and ACF post-meta specimens remain excluded; see README.md for contracts and limits.
+No. Block Almanac renders a supported core-block subset and reports exclusions. Forms, queries, embeds and other blocks that need site content or context are not automatically previewed. Custom blocks require a developer-approved provider and validation; registration alone is not approval.
 
 = Does refresh immediately change a published page? =
 
 No. Review and apply the refresh in the editor, then save/update the page.
 
-= What has been tested? =
+= Why didn't changing Examples settings change my saved examples? =
 
-Historical focused checks include the local Noma theme on WordPress 7.2-beta5 / PHP 8.5, plus native dynamic badge/ACF v3 testimonial proof with Ollie and a custom static-card proof with Makani on WordPress 7.1.4 / PHP 8.5.12. These checks and the minimum-runtime check below are not a complete compatibility matrix. Not ready for directory submission.
+Those settings apply to the next generation. Choose Refresh showcase, review the changes, apply them and save the page. Saving the settings alone keeps your existing examples. Display settings only need a page save.
 
-On the same Makani test setup, an explicit ACF v3 section with native paragraph/buttons and an approved nested ACF v3 testimonial also passed editor save/reload, ordinary frontend equivalence and whole-tree governance checks. Providers may supply a bounded WordPress InnerBlocks template alongside explicit root attributes; all custom descendants still need their own approval. This is not arbitrary ACF composition/context/post-meta coverage.
+= Why don't category filters appear? =
 
-The declared minimum was also smoke-tested on WordPress 6.8 / PHP 8.1.34 with Ollie and the existing native/ACF v3 test integrations: insertion, Generate/Review/Cancel/Apply/Save/reload, frontend assets and private-page access passed, along with six editor checks and 50 PHP assertions. This is a bounded baseline, not a complete compatibility matrix. Prefer a maintained PHP release for deployment.
-
-The 0.3.3 navigation refinement was checked on WordPress 7.2-RC4 / PHP 8.4.27 with Ipsum: desktop/mobile navigation, keyboard target focus, no-JavaScript access, private-page protection and representative ordinary-block equivalence passed, alongside 57 PHP integration assertions and five discovery/eight editor tests. This is bounded current-site evidence, not a repeat of the historical minimum-runtime or complete multi-theme matrix.
+Enable category filters is off by default. When enabled, the frontend shows filters only if at least two categories are available: Tokens, Blocks or Patterns. With live tokens off and no opted-in patterns, only Blocks remains, so the plugin omits the redundant filters.
 
 = Can it include patterns? =
 
-Registered unsynced patterns may be explicitly opted in through block_almanac_patterns. They retain authored styling, use reviewed saved snapshots and share recursive safety/governance limits. Load WordPress's native Patterns tab before generation; Almanac does not fetch the catalog itself. Apply is disabled while the registered catalog/source cannot be verified. User-created/synced patterns, live bindings/references, anchored compositions and template-specific sources remain outside this first slice. See README.md for the integration contract.
+Yes, through developer opt-in using the block_almanac_patterns filter. It supports registered unsynced patterns, not automatic inclusion of every theme pattern or user-created/synced patterns. Load WordPress's native Patterns tab before generating. Apply stays disabled if the selected pattern source cannot be verified. See README.md for the contract and exclusions.
+
+= Can I add custom blocks or ACF blocks? =
+
+Developers can use block_almanac_specimen_providers to supply samples and mandatory attribute validators. Native static/dynamic blocks and inline-data ACF Blocks v3 providers share the same rendering checks. ACF v2 and ACF post-meta specimens are not supported. ACF is not required for the core-block reference.
+
+= What happens if I deactivate the plugin? =
+
+The saved catalog data stays in the page. Its managed reference does not render while Block Almanac is inactive. Reactivate the plugin to render the saved reference again, subject to current block availability and validation.
+
+= What has been tested? =
+
+Focused 0.3.5 checks cover an independent installation on WordPress 7.1.5 / PHP 8.4.27 with Twenty Twenty-Five, plus editor workflow, keyboard and RTL checks on WordPress 7.2-RC4 / PHP 8.4.27 with Ollie. A prior version was smoke-tested at the declared WordPress 6.8 / PHP 8.1 floor. These are bounded checks, not a complete compatibility matrix. Prefer a maintained PHP release for deployment.
+
+== Screenshots ==
+
+1. Configure Examples and Display settings in the block editor, with separate refresh and coverage actions.
+2. Review proposed examples before applying them to the editor. Saving the page is a separate step.
+3. Browse live theme tokens and jump to grouped block examples. Shown with Ollie, optional category filters and full-width block alignment.
 
 == Changelog ==
 
 = Unreleased =
 * Register editor-script translation loading with WordPress.
 * Declare the tested WordPress 7.1 series; this is not a claim of full compatibility coverage or directory approval.
+* Refine the directory description, setup instructions and common questions; add captions for real product screenshots.
 
 = 0.3.5 =
 * Give the editor a compact overview, always-visible responsive Examples/Display groups with all four configuration switches, and a distinct Generate/Refresh action row using native WordPress controls.
