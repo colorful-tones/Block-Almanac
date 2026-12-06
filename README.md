@@ -50,6 +50,7 @@ This is a reference tool, not an accessibility certification or a visual-regress
 - [Developer guide](docs/developer-guide.md): custom providers, ACF boundaries, block governance, opted-in patterns, development and packaging.
 - Runtime JavaScript is generated from strict TypeScript sources; the developer guide covers type checking and reproducible WordPress-script builds. Packaged installations need no Node tooling.
 - [Manual verification checklist](tests/README.md): focused checks for contributors (repository only).
+- [Release ceremony](docs/releasing.md): candidate CI, explicit approval gates and future WordPress.org publication.
 - [Changelog and directory readme](readme.txt).
 
 Recorded smoke testing covers WordPress 6.8 / PHP 8.1.34, alongside later WordPress/PHP setups. This is bounded evidence, not a complete theme/plugin/browser compatibility matrix. See the [compatibility notes](docs/user-guide.md#compatibility).
