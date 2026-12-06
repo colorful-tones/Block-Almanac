@@ -8,6 +8,7 @@
     "build/",
     "includes/",
     "src/",
+    "docs/**/*.md",
     "block-almanac.php",
     "block.json",
     "readme.txt",
