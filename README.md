@@ -4,7 +4,7 @@ A living front-end reference for your WordPress theme's blocks and design tokens
 
 Block Almanac brings supported block examples, registered styles and live theme tokens together on an ordinary WordPress page. Use it to inspect a theme, check styling changes or share a reference with a team.
 
-**Version:** 0.3.5 (early release). **Requires:** WordPress 6.8+ and PHP 8.1+.
+**Version:** 1.0.0. **Requires:** WordPress 6.8+ and PHP 8.1+.
 
 ## Install
 
