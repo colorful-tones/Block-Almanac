@@ -2,11 +2,23 @@ const { test } = require( 'node:test' );
 const assert = require( 'node:assert/strict' );
 const fs = require( 'node:fs' );
 const path = require( 'node:path' );
+const vm = require( 'node:vm' );
 const enginePath = path.join( __dirname, '../assets/discovery.js' );
 
 test( 'discovery accounts for every registered block and respects authoring policy', () => {
 	assert.ok( fs.existsSync( enginePath ), 'Discovery engine must exist' );
 	const { classify } = require( enginePath );
+	// The deployable engine must retain both standalone CommonJS and browser globals.
+	const browser = { window: {} };
+	vm.runInNewContext( fs.readFileSync( enginePath, 'utf8' ), browser );
+	assert.deepEqual(
+		Object.keys( browser.window.BlockAlmanacDiscovery ).sort(),
+		Object.keys( require( enginePath ) ).sort()
+	);
+	assert.equal(
+		JSON.stringify( browser.window.BlockAlmanacDiscovery.diff( [], [] ) ),
+		JSON.stringify( require( enginePath ).diff( [], [] ) )
+	);
 	const types = [
 		{ name: 'core/paragraph' },
 		{ name: 'core/heading' },

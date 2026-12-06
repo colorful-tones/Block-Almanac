@@ -5,7 +5,9 @@
  * @param {Object} root0           Component props.
  * @param {string} root0.className Optional editor-only styling hook.
  */
-export default function BrandMark( { className } ) {
+export default function BrandMark( {
+	className,
+}: { className?: string } = {} ) {
 	return (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"

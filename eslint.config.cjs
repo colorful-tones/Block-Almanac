@@ -1,10 +1,34 @@
 const wordpress = require( '@wordpress/scripts/config/eslint.config.cjs' );
 
 module.exports = [
-	{ ignores: [ '.ai/**', 'build/**', 'node_modules/**', 'vendor/**' ] },
-	...wordpress,
 	{
-		files: [ 'assets/*.js', 'tests/editor-workflow.js' ],
+		ignores: [
+			'.ai/**',
+			'build/**',
+			'assets/*.js',
+			'node_modules/**',
+			'vendor/**',
+		],
+	},
+	...wordpress,
+	// wp-scripts 37's recommended config includes its TypeScript parser/rules.
+	{
+		files: [ 'src/**/*.{ts,tsx}' ],
+		rules: {
+			'@typescript-eslint/no-explicit-any': 'error',
+			'@typescript-eslint/ban-ts-comment': [
+				'error',
+				{
+					'ts-expect-error': true,
+					'ts-ignore': true,
+					'ts-nocheck': true,
+					'ts-check': false,
+				},
+			],
+		},
+	},
+	{
+		files: [ 'tests/editor-workflow.js' ],
 		languageOptions: {
 			globals: {
 				wp: 'readonly',
@@ -12,12 +36,6 @@ module.exports = [
 				BlockAlmanacDiscovery: 'readonly',
 				BlockAlmanacEditor: 'readonly',
 			},
-		},
-	},
-	{
-		files: [ 'assets/discovery.js' ],
-		languageOptions: {
-			globals: { define: 'readonly', module: 'readonly' },
 		},
 	},
 ];
