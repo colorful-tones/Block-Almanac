@@ -2,7 +2,8 @@
 
 Keep automation for plugin-owned behavior, not WordPress internals or a target coverage percentage.
 
-- `pnpm test`: discovery policy, structural diffs, fixture limits, a small set of editor workflows (review/apply, cancel, stale proposals, search and errors), and one frontend category/navigation workflow.
+- `pnpm typecheck`: strict checking of every runtime TypeScript/TSX source and its shared bridge contracts.
+- `pnpm test`: builds current typed sources, then checks standalone Node/browser discovery exports, discovery policy, structural diffs, fixture limits, a small set of editor workflows (review/apply, cancel, stale proposals, search and errors), and one generated frontend category/navigation workflow.
 - Run `wp eval-file tests/integration.php` from the plugin directory in local WordPress when rendering, sanitization, tokens or fixture validation changes. These tests use request-local fixtures; they do not save posts/settings or contact oEmbed providers.
 - Optional real-editor smoke check: load `tests/editor-workflow.js` into an authenticated page editor, then call `runBlockAlmanacEditorChecks()`. It generates proposals in memory without changing page attributes, preferences, registrations or publication. Use a normal page context with at least one supported block available. This complements, rather than replaces, checking the UI.
 
