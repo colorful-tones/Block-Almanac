@@ -12,7 +12,7 @@ For meaningful editor/frontend changes, use a disposable local page:
 
 1. Generate → review → cancel leaves content intact; Apply requires a separate save. Changed generation options invalidate pending review.
    All four configuration switches belong in visible Examples/Display groups inside the block, without a disclosure or duplicate sidebar controls. Changing/saving generation options alone must preserve the existing snapshot; only Refresh → Review → Apply → Save replaces examples. Display-only token/filter changes must not invalidate review. Frontend counts describe admitted examples, separately from saved records, distinct types and token swatches.
-2. In-block settings, sidebar diagnostics, refresh and coverage search work. Keyboard dismissal/focus return and narrow layouts remain usable.
+2. In-block settings, refresh and coverage search work. No Almanac-specific Coverage or Saved specimens sidebar panels are present; WordPress's native block controls remain available. Keyboard dismissal/focus return and narrow layouts remain usable.
 3. Preview uses the active theme's fonts/styles; native interactive specimens work and the frontend loads no Almanac editor assets.
    When checking text overflow, wait for the actual theme fonts: fallback fonts can hide glyph-ink overflow at tight line heights. Confirm text-only previews do not become scroll containers and mixed/nonwrapping layout examples still contain horizontal overflow at narrow widths, without resetting native descendants.
 4. Check the changed area at desktop/mobile widths. Existing saved catalogs still load without block-validation errors.

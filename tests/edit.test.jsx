@@ -26,7 +26,6 @@ beforeAll( () => {
 // Block-editor slots require a complete editor provider; components remain native.
 vi.mock( '@wordpress/block-editor', () => ( {
 	useBlockProps: () => ( {} ),
-	InspectorControls: ( { children } ) => <aside>{ children }</aside>,
 	BlockControls: ( { children } ) => <nav>{ children }</nav>,
 } ) );
 
@@ -165,8 +164,13 @@ test( 'example options live beside generation and change only configuration unti
 			clientId="catalog"
 		/>
 	);
-	const sidebar = within( screen.getByRole( 'complementary' ) );
-	expect( sidebar.queryAllByRole( 'checkbox' ) ).toHaveLength( 0 );
+	expect( screen.queryByRole( 'complementary' ) ).toBeNull();
+	expect(
+		screen.queryByRole( 'button', { name: 'Saved specimens' } )
+	).toBeNull();
+	expect(
+		screen.queryByRole( 'button', { name: 'Open coverage report' } )
+	).toBeNull();
 	const examples = screen.getByRole( 'group', { name: 'Examples' } );
 	const display = screen.getByRole( 'group', { name: 'Display' } );
 	expect( examples.closest( 'aside' ) ).toBeNull();
@@ -198,10 +202,7 @@ test( 'example options live beside generation and change only configuration unti
 	expect( saved.specimens ).toEqual( [
 		{ id: 'saved:default', title: 'Saved example' },
 	] );
-	fireEvent.click(
-		sidebar.getByRole( 'button', { name: 'Saved specimens' } )
-	);
-	expect( sidebar.getByText( 'Saved example' ) ).toBeTruthy();
+
 	expect( screen.queryByRole( 'dialog' ) ).toBeNull();
 } );
 

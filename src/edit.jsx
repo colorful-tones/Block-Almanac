@@ -1,13 +1,8 @@
-import {
-	BlockControls,
-	InspectorControls,
-	useBlockProps,
-} from '@wordpress/block-editor';
+import { BlockControls, useBlockProps } from '@wordpress/block-editor';
 import {
 	Button,
 	Modal,
 	Notice,
-	PanelBody,
 	ToolbarButton,
 	ToolbarGroup,
 } from '@wordpress/components';
@@ -141,35 +136,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 				</ToolbarGroup>
 			</BlockControls>
-			<InspectorControls>
-				<PanelBody
-					title={ __( 'Coverage and exclusions', 'block-almanac' ) }
-					initialOpen={ false }
-				>
-					<p>
-						{ __(
-							'Inspect discovered block types, exclusions and generation warnings.',
-							'block-almanac'
-						) }
-					</p>
-					<Button
-						variant="secondary"
-						onClick={ () => setCoverageOpen( true ) }
-					>
-						{ __( 'Open coverage report', 'block-almanac' ) }
-					</Button>
-				</PanelBody>
-				<PanelBody
-					title={ __( 'Saved specimens', 'block-almanac' ) }
-					initialOpen={ false }
-				>
-					<ul>
-						{ saved.map( ( item ) => (
-							<li key={ item.id }>{ item.title }</li>
-						) ) }
-					</ul>
-				</PanelBody>
-			</InspectorControls>
 			<div { ...useBlockProps( { className: 'ba-editor' } ) }>
 				<CatalogSummary
 					savedCount={ saved.length }
