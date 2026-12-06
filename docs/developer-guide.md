@@ -65,17 +65,20 @@ Saved pattern specimens have stable `pattern:<registered-name>` IDs and data-onl
 
 ### Installable development package
 
-Run `pnpm package` from a prepared checkout to build the editor and create `block-almanac.zip`. Upload it through **Plugins → Add Plugin → Upload Plugin**, or use `wp plugin install /absolute/path/block-almanac.zip --activate`.
+Run `pnpm package` from a prepared checkout to type-check and build all runtime scripts and create `block-almanac.zip`. Preserve any existing archive first: this command overwrites that filename. Upload it through **Plugins → Add Plugin → Upload Plugin**, or use `wp plugin install /absolute/path/block-almanac.zip --activate`.
 
-Packaging uses the existing WordPress scripts tool and the explicit `package.json` file allowlist. The ZIP has one `block-almanac/` root and includes runtime PHP/assets, editor build/source, package/lock metadata, documentation and GPL license text. It excludes local `.ai/` notes, Git data, dependencies, tests, agent instructions and development-only configuration. The generated ZIP is Git-ignored; Node/pnpm/Composer are not required on the destination site.
+Packaging uses the existing WordPress scripts tool and the explicit `package.json` file allowlist. The ZIP has one `block-almanac/` root and includes runtime PHP/assets, readable TypeScript source, editor build, package/lock metadata, `tsconfig.json`, `webpack.config.js`, documentation and GPL license text. It excludes local `.ai/` notes, Git data, dependencies, tests, agent instructions and lint/test configuration. The generated ZIP is Git-ignored; Node/pnpm/Composer are not required on the destination site.
 
 This is a development snapshot, not a tagged release or WordPress.org submission. Version metadata is 0.3.5; changes are recorded in `readme.txt`. The ZIP does not contain Noma/ACF test bridges, fixtures or licensed plugins. A clean install therefore demonstrates the core-block/token workflow; custom providers and patterns require explicit site-owned integration.
 
-The editor uses JSX modules and the default `@wordpress/scripts` build/lint configuration. Use Node 24 LTS and the pinned pnpm 9.15.0 package manager. The lockfile records the development toolchain; WordPress supplies runtime React and editor packages (they are externalized, not bundled).
+All handwritten runtime JavaScript uses TypeScript/TSX. Use Node 24 LTS and the pinned pnpm 9.15.0 package manager. The lockfile records the development toolchain; WordPress supplies runtime React and editor packages (they are externalized, not bundled). `webpack.config.js` extends the installed `@wordpress/scripts` pipeline, retaining editor dependency extraction, Babel's TypeScript support and CSS/font handling. It also generates the existing `assets/discovery.js`, `assets/generator.js` and `assets/navigation.js` URLs from `src/runtime/`; do not edit those generated files. PHP and frontend CSS are unchanged.
+
+`pnpm typecheck` uses strict `tsc --noEmit` for every runtime source, including the adapters. `tsconfig.json` skips checking third-party declaration internals, not plugin source. Shared snapshot, provider, pattern and policy types live in `src/types.ts`; `src/globals.d.ts` describes the existing `BlockAlmanacDiscovery`, `BlockAlmanacEditor`, `BlockAlmanacConfig` and WordPress store bridges without adding runtime dependencies. Small, documented WordPress signature mismatches stay at their call sites or in `src/wordpress-compat.ts`. Discovery remains dependency-free and usable through standalone Node `require()` as well as its browser global.
 
 ```sh
 pnpm install --frozen-lockfile
 composer install
+pnpm typecheck
 pnpm build
 pnpm test
 pnpm check
@@ -85,19 +88,19 @@ wp eval-file tests/integration.php
 
 ### Linting and formatting
 
-- `pnpm lint` runs all three language checks without changing files.
-- `pnpm lint:js` uses WordPress's recommended ESLint/formatting rules across handwritten JavaScript/JSX, browser adapters, tests and tooling configuration—not just `src/`. `eslint.config.cjs` declares the browser bridge globals without disabling undefined-variable checks. Warnings fail the check.
+- `pnpm lint` runs strict type checking and all three language checks without changing files.
+- `pnpm lint:js` uses the installed WordPress recommended ESLint/formatting configuration, including its TypeScript parser and rules, across handwritten TypeScript/TSX, tests and tooling configuration. Generated `assets/*.js` and `build/` are excluded; their typed sources are checked instead. `eslint.config.cjs` also prohibits explicit `any` and TypeScript suppression comments in runtime source. Warnings fail the check.
 - `pnpm lint:css` uses WordPress Stylelint rules for both `src/` and `assets/`.
 - `pnpm lint:php` runs PHP syntax checks for the current PHP entry points, then PHP_CodeSniffer with the full **WordPress** standard (Core, Docs and Extra), plus closing-brace formatting. `phpcs.xml.dist` covers handwritten PHP recursively and excludes generated assets, dependencies and private planning. Production security checks stay enabled; three documented CLI-only output/exception lines in the integration test have narrow exceptions.
 - To fix formatting: `pnpm lint:js --fix` (ESLint fixes), `pnpm format:js` (WordPress formatting), `pnpm format:css` (Stylelint fixes), and `pnpm format:php` (PHPCBF). Review the diff, then rerun `pnpm lint` and tests. PHPCBF conventionally exits **1 when it successfully changes files**; 0 means no fixes were needed, while 2/3 indicate unresolved errors or failure. Do not hide those failures.
 
 `.editorconfig` supplies shared whitespace defaults. Composer installs only development tools; commit `composer.json` and `composer.lock`, never `vendor/`. No runtime Composer autoloader is required by the plugin. Do not deploy `vendor/` or `node_modules/`. Linting detects style and common mistakes, not all runtime, security or compatibility defects; keep the focused tests and real WordPress checks.
 
-Use `pnpm start` to rebuild while editing. `src/index.js` registers the block; `src/edit.jsx` coordinates in-block settings, toolbar and review/coverage dialogs. `src/catalog-summary.jsx` provides the shared native placeholder/summary; `src/coverage.jsx` provides searchable diagnostics. Review data is ephemeral and invalidated by generation-affecting option changes, including undo/external attribute updates; the presentation-only category-filter setting is excluded. Generation and Apply never save or publish the page.
+Use `pnpm start` to rebuild all scripts while editing; run `pnpm typecheck` separately for compiler diagnostics while watching. `pnpm build` always type-checks before generating deployable JavaScript. `src/index.ts` registers the block; `src/edit.tsx` coordinates in-block settings, toolbar and review/coverage dialogs. `src/catalog-summary.tsx` provides the shared native placeholder/summary; `src/coverage.tsx` provides searchable diagnostics. Review data is ephemeral and invalidated by generation-affecting option changes, including undo/external attribute updates; the presentation-only category-filter setting is excluded. Generation and Apply never save or publish the page.
 
 Deploy the complete `build/` directory, including its generated `fonts/` assets, with the plugin's PHP, `block.json`, `includes/` and `assets/`. Do not deploy `node_modules/`. No Node runtime or package installation is needed on the WordPress host once built. PHP merges the generated editor dependency list with the existing generator handle to preserve its discovery/configuration loading order. Frontend styles remain in `assets/style.css`; editor-only CSS is loaded through `block.json` metadata.
 
-`pnpm test` runs focused discovery/diff/limit tests and editor behavior tests via the WordPress scripts Vitest runner. Component tests stub editor slots and missing browser measurement APIs, not WordPress UI components; they do not replace real-editor or frontend verification. Prefer risk-based tests over coverage targets or assertions about WordPress internals; small copy/styling changes can use focused manual verification.
+`pnpm test` first builds the typed sources so discovery and navigation checks cannot silently exercise stale generated scripts, then runs focused discovery/diff/limit tests and editor behavior tests via the WordPress scripts Vitest runner. Component tests stub editor slots and missing browser measurement APIs, not WordPress UI components; they do not replace real-editor or frontend verification. Prefer risk-based tests over coverage targets or assertions about WordPress internals; small copy/styling changes can use focused manual verification.
 
 Run the WP command from this plugin on a local WordPress installation (or use the local host's WP-CLI wrapper). Integration tests register and unregister one request-local test block; they do not create posts or modify saved settings.
 

@@ -1,17 +1,22 @@
+import type { CoverageRow } from './types';
 import { Button, TextControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
-export default function Coverage( { rows } ) {
+export default function Coverage( { rows }: { rows: CoverageRow[] } ) {
 	const [ search, setSearch ] = useState( '' );
-	const [ selectedStatus, setSelectedStatus ] = useState( null );
-	const counts = rows.reduce( ( result, row ) => {
+	const [ selectedStatus, setSelectedStatus ] = useState< string | null >(
+		null
+	);
+	const counts = rows.reduce< Record< string, number > >( ( result, row ) => {
 		result[ row.status ] = ( result[ row.status ] || 0 ) + 1;
 		return result;
 	}, {} );
-	const activeStatus = Object.keys( counts ).includes( selectedStatus )
-		? selectedStatus
-		: null;
+	const activeStatus =
+		selectedStatus !== null &&
+		Object.keys( counts ).includes( selectedStatus )
+			? selectedStatus
+			: null;
 	const query = search.trim().toLowerCase();
 	const filtered = rows.filter(
 		( row ) =>
@@ -103,7 +108,7 @@ export default function Coverage( { rows } ) {
 									{ row.status }
 								</span>
 							</div>
-							{ row.warnings?.length > 0 && (
+							{ row.warnings && row.warnings.length > 0 && (
 								<p className="ba-coverage-warning">
 									{ row.warnings.join( '; ' ) }
 								</p>

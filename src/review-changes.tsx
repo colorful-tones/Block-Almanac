@@ -1,12 +1,23 @@
+import type { Changes, Specimen } from './types';
 import { CheckboxControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
-export default function ReviewChanges( { changes, saved, proposed } ) {
-	const [ identifiersVisible, setIdentifiersVisible ] = useState( {} );
+export default function ReviewChanges( {
+	changes,
+	saved,
+	proposed,
+}: {
+	changes: Changes;
+	saved: Specimen[];
+	proposed: Specimen[];
+} ) {
+	const [ identifiersVisible, setIdentifiersVisible ] = useState<
+		Partial< Record< keyof Changes, boolean > >
+	>( {} );
 	const before = new Map( saved.map( ( item ) => [ item.id, item ] ) );
 	const after = new Map( proposed.map( ( item ) => [ item.id, item ] ) );
-	const groups = [
+	const groups: [ keyof Changes, string ][] = [
 		[ 'added', __( 'Added', 'block-almanac' ) ],
 		[ 'removed', __( 'Removed', 'block-almanac' ) ],
 		[ 'changed', __( 'Changed', 'block-almanac' ) ],

@@ -1,4 +1,21 @@
-import { Button, Placeholder, ToggleControl } from '@wordpress/components';
+import type { CatalogAttributes } from './types';
+
+interface SummaryProps extends Pick<
+	CatalogAttributes,
+	| 'includeStyles'
+	| 'includeVariations'
+	| 'showTokens'
+	| 'enableCategoryFilters'
+> {
+	savedCount: number;
+	coverageCount: number;
+	onRefresh: () => void;
+	onCoverage: () => void;
+	onOptionsChange: ( options: Partial< CatalogAttributes > ) => void;
+}
+
+import { Button, ToggleControl } from '@wordpress/components';
+import { Placeholder } from './wordpress-compat';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import BrandMark from './brand';
 
@@ -12,7 +29,7 @@ export default function CatalogSummary( {
 	enableCategoryFilters,
 	onOptionsChange,
 	onCoverage,
-} ) {
+}: SummaryProps ) {
 	const hasSpecimens = savedCount > 0;
 	const instructions = hasSpecimens
 		? sprintf(

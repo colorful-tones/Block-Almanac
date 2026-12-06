@@ -1,3 +1,5 @@
+import type { BlockEditProps } from '@wordpress/blocks';
+import type { CatalogAttributes } from './types';
 import { BlockControls, useBlockProps } from '@wordpress/block-editor';
 import {
 	Button,
@@ -19,7 +21,11 @@ import CatalogSummary from './catalog-summary';
 import Coverage from './coverage';
 import ReviewChanges from './review-changes';
 
-export default function Edit( { attributes, setAttributes, clientId } ) {
+export default function Edit( {
+	attributes,
+	setAttributes,
+	clientId,
+}: BlockEditProps< CatalogAttributes > ) {
 	const [ review, dispatch ] = useReducer( reviewReducer, null );
 	const [ error, setError ] = useState( '' );
 	const [ coverageOpen, setCoverageOpen ] = useState( false );
@@ -64,7 +70,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	);
 	const changes = pending
 		? window.BlockAlmanacDiscovery.diff( saved, pending.specimens )
-		: null;
+		: { added: [], removed: [], changed: [] };
 	const label = saved.length
 		? __( 'Refresh showcase', 'block-almanac' )
 		: __( 'Generate showcase', 'block-almanac' );
@@ -88,7 +94,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					'block-almanac'
 				) +
 					' ' +
-					exception.message
+					( exception as Error ).message
 			);
 		}
 	}
