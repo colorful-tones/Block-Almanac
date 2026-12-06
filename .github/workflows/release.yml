@@ -1,0 +1,199 @@
+name: Deliberate release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing numeric X.Y.Z tag on main (no v prefix)
+        required: true
+        type: string
+      publish:
+        description: Request protected WordPress.org deployment after testing the artifact
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+# Serialize candidates and publication; never cancel a running SVN commit.
+concurrency:
+  group: block-almanac-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      commit: ${{ steps.tag.outputs.commit }}
+      version: ${{ steps.tag.outputs.version }}
+      checksum: ${{ steps.package.outputs.checksum }}
+    steps:
+      - name: Require trusted workflow and explicit publication enablement
+        env:
+          WORKFLOW_REF: ${{ github.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PUBLISH: ${{ inputs.publish }}
+          ENABLED: ${{ vars.WORDPRESS_ORG_DEPLOY_ENABLED }}
+        run: |
+          if [[ "$WORKFLOW_REF" != refs/heads/main || "$DEFAULT_BRANCH" != main ]]; then
+            echo 'Run this workflow from the default main branch, not a tag or feature branch.' >&2
+            exit 1
+          fi
+          if [[ "$PUBLISH" == true && "$ENABLED" != true ]]; then
+            echo 'Publication disabled. Configure protected wordpress-org environment before enabling WORDPRESS_ORG_DEPLOY_ENABLED=true.' >&2
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Resolve existing tag and require exact main-history membership
+        id: tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          COMMIT=$(python3 scripts/release.py resolve --repo . --tag "$TAG")
+          printf 'commit=%s\nversion=%s\n' "$COMMIT" "$TAG" >> "$GITHUB_OUTPUT"
+      - name: Check out immutable candidate separately from workflow tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.tag.outputs.commit }}
+          path: plugin
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 9.15.0
+          run_install: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: plugin/pnpm-lock.yaml
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.1'
+          tools: composer:v2
+          coverage: none
+      - name: Install locked development dependencies
+        working-directory: plugin
+        run: |
+          pnpm install --frozen-lockfile
+          composer install --no-interaction --prefer-dist --no-progress
+      - name: Full quality gates and canonical package (one build)
+        working-directory: plugin
+        run: |
+          python3 -m unittest discover -s ../tests -p 'test_release.py' -v
+          pnpm lint
+          pnpm test
+          pnpm check
+          pnpm exec wp-scripts plugin-zip
+      - name: Audit and record candidate identity
+        id: package
+        env:
+          TAG: ${{ steps.tag.outputs.version }}
+          COMMIT: ${{ steps.tag.outputs.commit }}
+        run: |
+          python3 scripts/release.py candidate --archive plugin/block-almanac.zip --source plugin \
+            --tag "$TAG" --commit "$COMMIT" --output "$RUNNER_TEMP/candidate"
+          CHECKSUM=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/candidate/metadata.json"))["sha256"])')
+          printf 'checksum=%s\n' "$CHECKSUM" >> "$GITHUB_OUTPUT"
+          {
+            printf '## Candidate %s\n\nCommit: `%s`\n\nSHA256: `%s`\n\n' "$TAG" "$COMMIT" "$CHECKSUM"
+            echo 'Download the candidate artifact from this run, verify SHA256SUMS, install/test the ZIP, then approve the waiting wordpress-org job only if satisfied.'
+            echo 'publish=false stops after building; it never contacts SVN or creates a release.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate/
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: false
+
+  deploy:
+    needs: build
+    if: ${{ inputs.publish && vars.WORDPRESS_ORG_DEPLOY_ENABLED == 'true' }}
+    environment:
+      name: wordpress-org
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out trusted workflow tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Revalidate tag has not moved while awaiting approval
+        env:
+          TAG: ${{ needs.build.outputs.version }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          test "$(python3 scripts/release.py resolve --repo . --tag "$TAG")" = "$COMMIT"
+      - name: Fetch directory artwork from the same exact candidate commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.commit }}
+          path: plugin
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate
+      - name: Verify and stage the exact approved ZIP (no rebuild)
+        env:
+          TAG: ${{ needs.build.outputs.version }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          CHECKSUM: ${{ needs.build.outputs.checksum }}
+        run: |
+          printf '%s  %s\n' "$CHECKSUM" "$RUNNER_TEMP/candidate/block-almanac-$TAG.zip" | sha256sum --check --strict
+          python3 scripts/release.py stage --artifact "$RUNNER_TEMP/candidate" \
+            --destination "$RUNNER_TEMP/wordpress-build" --tag "$TAG" --commit "$COMMIT"
+          test -d plugin/.wordpress-org
+      - name: Install SVN client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes subversion
+      - name: Reject existing published versions; fail closed on lookup errors
+        env:
+          TAG: ${{ needs.build.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: python3 scripts/release.py unpublished --tag "$TAG" --repository "$REPOSITORY"
+      - name: Deploy exact approved files and same-revision artwork
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        with:
+          generate-zip: false
+          dry-run: false
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: block-almanac
+          VERSION: ${{ needs.build.outputs.version }}
+          BUILD_DIR: ${{ runner.temp }}/wordpress-build
+          ASSETS_DIR: plugin/.wordpress-org
+      - name: Read back published SVN tag and compare every file against approved ZIP
+        env:
+          TAG: ${{ needs.build.outputs.version }}
+        run: python3 scripts/release.py verify-svn --tag "$TAG" --staged "$RUNNER_TEMP/wordpress-build"
+      - name: Publish GitHub release with original tested ZIP and checksum
+        env:
+          TAG: ${{ needs.build.outputs.version }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          test "$(python3 scripts/release.py resolve --repo . --tag "$TAG")" = "$COMMIT"
+          gh release create "$TAG" "$RUNNER_TEMP/candidate/block-almanac-$TAG.zip" \
+            "$RUNNER_TEMP/candidate/SHA256SUMS" --verify-tag --target "$COMMIT" \
+            --title "Block Almanac $TAG" --generate-notes --latest
+          gh release download "$TAG" --dir "$RUNNER_TEMP/published" \
+            --pattern "block-almanac-$TAG.zip" --pattern SHA256SUMS
+          cmp "$RUNNER_TEMP/candidate/block-almanac-$TAG.zip" "$RUNNER_TEMP/published/block-almanac-$TAG.zip"
+          cmp "$RUNNER_TEMP/candidate/SHA256SUMS" "$RUNNER_TEMP/published/SHA256SUMS"
+          printf 'SVN tag verified byte-for-byte; GitHub release assets downloaded and matched. WordPress.org indexing is separate.\n' >> "$GITHUB_STEP_SUMMARY"
