@@ -9,6 +9,7 @@
     "includes/",
     "src/",
     "docs/**/*.md",
+    "docs/images/*.png",
     "block-almanac.php",
     "block.json",
     "readme.txt",

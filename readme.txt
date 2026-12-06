@@ -26,9 +26,9 @@ Block Almanac can:
 
 Examples use WordPress's native frontend rendering and the active theme's styles. Theme styling and live tokens follow the site; replacing the saved examples requires Refresh, Review, Apply and an ordinary page save.
 
-Developers can opt in custom block specimens and registered patterns through PHP filters. Custom providers require attribute validation. ACF is optional; the adapter supports inline-data ACF Blocks v3 specimens. See README.md for the integration contracts and limits.
+Developers can opt in custom block specimens and registered patterns through PHP filters. Custom providers require attribute validation. ACF is optional; the adapter supports inline-data ACF Blocks v3 specimens. See docs/developer-guide.md for the integration contracts and limits.
 
-This is an early development release. It is not yet ready for WordPress.org submission.
+This is an early release with bounded block coverage. Source code, documentation and issue tracking are available at https://github.com/colorful-tones/Block-Almanac. Once listed, use the WordPress.org plugin support forum for public support.
 
 == Installation ==
 
@@ -59,7 +59,7 @@ Enable category filters is off by default. When enabled, the frontend shows filt
 
 = Can it include patterns? =
 
-Yes, through developer opt-in using the block_almanac_patterns filter. It supports registered unsynced patterns, not automatic inclusion of every theme pattern or user-created/synced patterns. Load WordPress's native Patterns tab before generating. Apply stays disabled if the selected pattern source cannot be verified. See README.md for the contract and exclusions.
+Yes, through developer opt-in using the block_almanac_patterns filter. It supports registered unsynced patterns, not automatic inclusion of every theme pattern or user-created/synced patterns. Load WordPress's native Patterns tab before generating. Apply stays disabled if the selected pattern source cannot be verified. See docs/developer-guide.md for the contract and exclusions.
 
 = Can I add custom blocks or ACF blocks? =
 
@@ -81,12 +81,13 @@ Focused 0.3.5 checks cover an independent installation on WordPress 7.1.5 / PHP 
 
 == Changelog ==
 
-= Unreleased =
+= 0.3.5 =
 * Register editor-script translation loading with WordPress.
 * Declare the tested WordPress 7.1 series; this is not a claim of full compatibility coverage or directory approval.
 * Refine the directory description, setup instructions and common questions; add captions for real product screenshots.
-
-= 0.3.5 =
+* Remove redundant Coverage and Saved specimens sidebar panels; retain in-block and review coverage access and native WordPress controls.
+* Consolidate editor styling without changing frontend styling or saved content.
+* Separate user and developer guides and include an illustrated getting-started overview.
 * Give the editor a compact overview, always-visible responsive Examples/Display groups with all four configuration switches, and a distinct Generate/Refresh action row using native WordPress controls.
 * Separate display settings from example-generation choices; explain that refreshed examples still require Review, Apply and ordinary Save.
 * Clarify that category filters require at least two available categories and that patterns currently require developer opt-in.

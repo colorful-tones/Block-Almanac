@@ -14,6 +14,8 @@ You do not need ACF, Node or Composer to use the packaged plugin. ACF and custom
 
 ## Create your first reference
 
+![Block Almanac: supported blocks and live design tokens, with Generate, Review, Apply and a separate page Save.](docs/images/getting-started.png)
+
 1. Create a page and insert the **Block Almanac** block.
 2. Start with the defaults. The block's **Examples** settings control generation; **Display** controls live tokens and optional category filters.
 3. Choose **Generate showcase** and inspect the proposed examples and coverage.
