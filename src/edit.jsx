@@ -14,7 +14,7 @@ import {
 } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { update } from '@wordpress/icons';
-import { reviewReducer } from './review-state.cjs';
+import { reviewReducer } from './review-state';
 import CatalogSummary from './catalog-summary';
 import Coverage from './coverage';
 import ReviewChanges from './review-changes';

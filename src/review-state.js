@@ -5,7 +5,7 @@
  * @param {Object}      action Review transition.
  * @return {Object|null} Next review.
  */
-function reviewReducer( state, action ) {
+export function reviewReducer( state, action ) {
 	if ( action.type === 'generate' ) {
 		return { pending: action.pending, options: action.options };
 	}
@@ -14,4 +14,3 @@ function reviewReducer( state, action ) {
 	}
 	return state;
 }
-module.exports = { reviewReducer };

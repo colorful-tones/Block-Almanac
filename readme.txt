@@ -82,6 +82,7 @@ Focused 0.3.5 checks cover an independent installation on WordPress 7.1.5 / PHP 
 == Changelog ==
 
 = 0.3.5 =
+* Ship the editor review-state helper as standard JavaScript source instead of CommonJS for directory submission.
 * Register editor-script translation loading with WordPress.
 * Declare the tested WordPress 7.1 series; this is not a claim of full compatibility coverage or directory approval.
 * Refine the directory description, setup instructions and common questions; add captions for real product screenshots.
