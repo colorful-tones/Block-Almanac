@@ -54,6 +54,7 @@ This is a reference tool, not an accessibility certification or a visual-regress
 - [Developer guide](docs/developer-guide.md): custom providers, ACF boundaries, block governance, opted-in patterns, development and packaging.
 - Runtime JavaScript is generated from strict TypeScript sources; the developer guide covers type checking and reproducible WordPress-script builds. Packaged installations need no Node tooling.
 - [Manual verification checklist](tests/README.md): focused checks for contributors (repository only).
+- [Release ceremony](docs/releasing.md): candidate CI, explicit approval gates and future WordPress.org publication.
 - [Contributing](CONTRIBUTING.md): reporting issues, suggesting improvements and sending pull requests (repository only).
 - [Changelog and directory readme](readme.txt).
 
