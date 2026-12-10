@@ -1,6 +1,6 @@
 {
   "name": "block-almanac",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "packageManager": "pnpm@9.15.0",
   "files": [
@@ -12,11 +12,11 @@
     "includes/",
     "src/",
     "docs/**/*.md",
+    "!docs/releasing.md",
     "docs/images/*.png",
     "block-almanac.php",
     "block.json",
     "readme.txt",
-    "pnpm-lock.yaml",
     "tsconfig.json",
     "webpack.config.js"
   ],
