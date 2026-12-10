@@ -22,7 +22,7 @@ REQUIRED = {
     "block-almanac.php", "block.json", "package.json", "readme.txt", "LICENSE",
     "build/index.js", "build/index.asset.php", "build/index.css", "build/index-rtl.css",
     "assets/discovery.js", "assets/generator.js", "assets/navigation.js",
-    "assets/fonts/OFL.txt", "pnpm-lock.yaml", "tsconfig.json", "webpack.config.js",
+    "assets/fonts/OFL.txt", "tsconfig.json", "webpack.config.js",
 }
 
 
