@@ -146,13 +146,9 @@ def stage(artifact, destination, tag, commit):
     print(f"Staged exact tested ZIP: {len(files)} files; SHA256 {checksum}")
 
 
-def unpublished(tag, repository):
+def github_unpublished(tag, repository):
     version(tag)
     require(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository), "Invalid repository")
-    # Listing the parent must succeed: network/auth/missing repository errors fail closed.
-    listing = subprocess.check_output(["svn", "list", "--xml", "--non-interactive", SVN + "/tags/"])
-    require(tag not in [e.text for e in ET.fromstring(listing).findall(".//entry/name")],
-            "WordPress.org SVN tag already exists; never overwrite a release")
     request = urllib.request.Request(f"https://api.github.com/repos/{repository}/releases/tags/{tag}",
                                     headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
                                              "Accept": "application/vnd.github+json"})
@@ -162,6 +158,17 @@ def unpublished(tag, repository):
     except urllib.error.HTTPError as error:
         if error.code != 404:
             raise
+    print("No existing GitHub release")
+
+
+def unpublished(tag, repository):
+    version(tag)
+    require(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository), "Invalid repository")
+    # Listing the parent must succeed: network/auth/missing repository errors fail closed.
+    listing = subprocess.check_output(["svn", "list", "--xml", "--non-interactive", SVN + "/tags/"])
+    require(tag not in [e.text for e in ET.fromstring(listing).findall(".//entry/name")],
+            "WordPress.org SVN tag already exists; never overwrite a release")
+    github_unpublished(tag, repository)
     print("No existing SVN tag or GitHub release")
 
 
@@ -192,7 +199,7 @@ def main():
     build.add_argument("--archive", type=Path, required=True)
     build.add_argument("--source", type=Path, required=True)
     build.add_argument("--output", type=Path, required=True)
-    for name in ("stage", "verify-svn", "unpublished"):
+    for name in ("stage", "verify-svn", "unpublished", "github-unpublished"):
         sub = commands.add_parser(name)
         if name == "stage":
             sub.add_argument("--artifact", type=Path, required=True)

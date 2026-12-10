@@ -147,6 +147,17 @@ class ReleaseSafety(unittest.TestCase):
             with mock.patch.object(release.urllib.request, "urlopen", side_effect=missing):
                 release.unpublished("0.3.5", "owner/repo")
 
+    def test_github_only_check_never_contacts_svn(self):
+        with mock.patch.dict(release.os.environ, {"GH_TOKEN": "fixture-only"}), \
+                mock.patch.object(release.subprocess, "check_output") as svn:
+            with mock.patch.object(release.urllib.request, "urlopen"):
+                with self.assertRaisesRegex(ValueError, "GitHub release already exists"):
+                    release.github_unpublished("0.3.5", "owner/repo")
+            missing = release.urllib.error.HTTPError("fixture", 404, "missing", None, None)
+            with mock.patch.object(release.urllib.request, "urlopen", side_effect=missing):
+                release.github_unpublished("0.3.5", "owner/repo")
+            svn.assert_not_called()
+
     def test_svn_readback_requires_exact_files_and_bytes(self):
         staged = self.root / "staged"
         staged.mkdir()
