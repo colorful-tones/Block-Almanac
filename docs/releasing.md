@@ -19,6 +19,19 @@ This automation prepares candidates now; it does not establish WordPress.org app
 5. After approval, deployment downloads that same run/attempt artifact, validates its checksum, metadata and safe contents, and stages its files without rebuilding. It rechecks the tag/commit/main relationship, rejects an existing SVN tag or GitHub release, and calls [10up WordPress Plugin Deploy](https://github.com/10up/action-wordpress-plugin-deploy) pinned to **2.3.0**. Explicit `BUILD_DIR` bypasses 10up's packaging/ignore logic; **`package.json` `files` remains the only packaging definition**, with no second `.distignore`. The separately tracked `.wordpress-org` artwork comes from the same exact tagged revision. This deliberately publishes trunk, version tag and artwork together; there is no readme/artwork-only workflow. `generate-zip=false` preserves the original tested installer.
 6. The workflow exports the published SVN tag and compares every file name and SHA256 with the staged ZIP before creating the GitHub release. A successful action exit alone is not sufficient (10up can skip an existing version). The GitHub release receives the original ZIP and checksum; those assets are downloaded and byte-compared after creation. Inspect the run and release. WordPress.org processing/indexing, the public download, and plugin update availability are separate follow-up readbacks, not guaranteed by an SVN commit.
 
+## GitHub release for the directory review (no WordPress.org deployment)
+
+Use this while the plugin is still under review, or any time you want the GitHub release ZIP to be the exact file you hand to the Plugins Team. It needs no SVN account, secrets or `WORDPRESS_ORG_DEPLOY_ENABLED`, and it never contacts WordPress.org.
+
+1. Merge the version bump to `main` and push the existing `X.Y.Z` tag, as in **Each approved release** steps 1-2.
+2. Dispatch **Deliberate release** from **`main`** with that tag, **`github_release=true`** and **`publish=false`** (the two options cannot both be true). The build job produces the same tested candidate as a rehearsal.
+3. The **`github-release`** job then creates the GitHub release from that run's exact ZIP and `SHA256SUMS` (no rebuild), re-audits it, refuses an existing release, and downloads the assets again to compare bytes.
+4. Download `block-almanac-X.Y.Z.zip` from the release and upload it at **Add your plugin**. Compare `shasum -a 256` with `SHA256SUMS` first.
+
+The first reference to the **`github-release`** environment creates it **without protection**, as with `wordpress-org`. Without required reviewers, the deliberate manual dispatch is the only gate. Add a required reviewer under repository **Settings → Environments** if you want a second approval before the release is created.
+
+Do not use this mode for a version you intend to publish later with `publish=true`: that path rejects an existing GitHub release for the same tag. After directory approval the Plugins Team normally imports the approved ZIP into SVN themselves, so use `publish=true` only for versions that come after approval. Deleting a mistaken release (and re-tagging deliberately) is the recovery step; the workflow never overwrites a release.
+
 ## Failure and recovery boundaries
 
 - Builds have read-only repository permission and no deployment secrets. Only the approved deploy job has `contents: write`; artifact access is scoped to that run. Checkout does not persist Git credentials. All external actions use full release-commit pins. Node 24, pnpm 9.15.0, PHP 8.1 and the committed pnpm/Composer locks are used; runners/tool patch versions are not a hermetic OS snapshot.
