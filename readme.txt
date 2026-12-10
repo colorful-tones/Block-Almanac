@@ -4,7 +4,7 @@ Tags: blocks, style guide, theme, design tokens
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,10 @@ Focused 0.3.5 checks cover an independent installation on WordPress 7.1.5 / PHP 
 3. Browse live theme tokens and jump to grouped block examples. Shown with Ollie, optional category filters and full-width block alignment.
 
 == Changelog ==
+
+= 1.0.1 =
+* Leave the development lockfile out of the directory ZIP; readable source and build configuration still ship.
+* Declare WordPress 7.2 as the tested-up-to version; this is not a claim of full compatibility coverage or directory approval.
 
 = 1.0.0 =
 * Prepare the first 1.0.0 GitHub release for continued WordPress.org submission review; directory approval is not claimed.

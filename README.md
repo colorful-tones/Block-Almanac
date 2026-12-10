@@ -4,13 +4,13 @@ A living front-end reference for your WordPress theme's blocks and design tokens
 
 Block Almanac brings supported block examples, registered styles and live theme tokens together on an ordinary WordPress page. Use it to inspect a theme, check styling changes or share a reference with a team.
 
-**Version:** 1.0.0. **Requires:** WordPress 6.8+ and PHP 8.1+.
+**Version:** 1.0.1. **Requires:** WordPress 6.8+ and PHP 8.1+.
 
 ## Install
 
-**[Download Block Almanac 1.0.0](https://github.com/colorful-tones/Block-Almanac/releases/download/1.0.0/block-almanac-1.0.0.zip)** · [All releases](https://github.com/colorful-tones/Block-Almanac/releases)
+**[Download Block Almanac 1.0.1](https://github.com/colorful-tones/Block-Almanac/releases/download/1.0.1/block-almanac-1.0.1.zip)** · [All releases](https://github.com/colorful-tones/Block-Almanac/releases)
 
-Use the packaged `block-almanac-1.0.0.zip`, not GitHub's automatic **Source code** archives.
+Use the packaged `block-almanac-1.0.1.zip`, not GitHub's automatic **Source code** archives.
 
 Upload a complete plugin ZIP through **Plugins → Add New Plugin → Upload Plugin**, then activate it. A source checkout needs a build first; see [development and packaging](docs/developer-guide.md#development).
 

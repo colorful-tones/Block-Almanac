@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Block Almanac
  * Description: A managed front-end reference for your theme's blocks and design tokens.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 6.8
  * Requires PHP: 8.1
  * Author: colorful-tones
