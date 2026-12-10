@@ -12,6 +12,7 @@
     "includes/",
     "src/",
     "docs/**/*.md",
+    "!docs/releasing.md",
     "docs/images/*.png",
     "block-almanac.php",
     "block.json",
