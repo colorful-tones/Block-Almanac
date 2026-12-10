@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a reproducible problem with Block Almanac.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please [search existing issues](https://github.com/colorful-tones/Block-Almanac/issues) first and check the [user guide](https://github.com/colorful-tones/Block-Almanac/blob/main/docs/user-guide.md) for supported behavior.
+
+        **This report is public.** Remove credentials, private content and customer information from screenshots or logs. Do not upload database exports or site backups.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe the problem and where it occurs.
+      placeholder: Describe what you saw in the editor or on the frontend.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the relevant block settings or sample content, without private data.
+      placeholder: |
+        1. Create a page and insert Block Almanac.
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      placeholder: Describe the result you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Versions and setup
+      description: Include what you know; write "unknown" for anything you cannot find. Mention ACF or a custom provider only if involved.
+      placeholder: |
+        Block Almanac version:
+        WordPress version:
+        Theme name/version:
+        PHP version (if known):
+        Browser/device (if relevant):
+        Relevant plugins or custom integrations:
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or error details
+      description: Optional. Add a cropped screenshot or the relevant error message, with private details removed.
+    validations:
+      required: false

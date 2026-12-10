@@ -4,7 +4,7 @@ Tags: blocks, style guide, theme, design tokens
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.3.5
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,8 +81,11 @@ Focused 0.3.5 checks cover an independent installation on WordPress 7.1.5 / PHP 
 
 == Changelog ==
 
-= 0.3.5 =
+= 1.0.0 =
+* Prepare the first 1.0.0 GitHub release for continued WordPress.org submission review; directory approval is not claimed.
 * Migrate editor, discovery, generation and navigation sources to strict TypeScript with WordPress linting and reproducible generated JavaScript; preserve saved data and separate Generate, Review, Apply and native Save steps.
+
+= 0.3.5 =
 * Keep the editor review-state helper as standard ES-module source instead of CommonJS for directory submission.
 * Register editor-script translation loading with WordPress.
 * Declare the tested WordPress 7.1 series; this is not a claim of full compatibility coverage or directory approval.

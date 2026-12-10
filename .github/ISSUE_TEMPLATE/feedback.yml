@@ -1,0 +1,32 @@
+name: Feedback or improvement
+description: Share first-use feedback, a documentation problem or an improvement idea.
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us what you were trying to do and what would make Block Almanac more useful. You do not need to propose a technical solution. Please [search existing issues](https://github.com/colorful-tones/Block-Almanac/issues) first; use the Bug report form for reproducible failures.
+
+        **This report is public.** Leave out credentials, private content and customer information. Suggestions help guide the project but do not create a delivery commitment.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What were you trying to do?
+      description: A little context helps us understand the problem or use case.
+      placeholder: I was using Block Almanac to...
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What could be clearer or more useful?
+      description: Describe where you hesitated, what you expected, or the improvement you would like. Positive feedback is useful too.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup or examples
+      description: Optional. Include relevant plugin/WordPress versions, theme, or a redacted screenshot. No private site access is needed.
+    validations:
+      required: false
