@@ -83,7 +83,7 @@ The saved catalog data stays in the page. Its managed reference does not render 
 
 = What has been tested? =
 
-Focused 0.3.5 checks cover an independent installation on WordPress 7.1.5 / PHP 8.4.27 with Twenty Twenty-Five, plus editor workflow, keyboard and RTL checks on WordPress 7.2-RC4 / PHP 8.4.27 with Ollie. A prior version was smoke-tested at the declared WordPress 6.8 / PHP 8.1 floor. These are bounded checks, not a complete compatibility matrix. Prefer a maintained PHP release for deployment.
+Version 1.0.1 was checked on WordPress 7.2, 7.1.5, 7.0.9 and 6.9.12 (PHP 8.4.28): the plugin's integration assertions pass, the block registers, and generate, review, cancel and apply work in the editor, and a saved catalog renders on the frontend. Earlier versions were checked on an independent installation with WordPress 7.1.5 / Twenty Twenty-Five, on WordPress 7.2-RC4 with Ollie (editor workflow, keyboard and RTL), and at the declared WordPress 6.8 / PHP 8.1 floor. These are bounded checks, not a complete compatibility matrix. Prefer a maintained PHP release for deployment.
 
 == Screenshots ==
 
