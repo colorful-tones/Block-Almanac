@@ -48,6 +48,54 @@ Custom blocks and registered patterns require explicit site-owned integration. A
 
 This is a reference tool, not an accessibility certification or a visual-regression testing service.
 
+## FAQ
+
+**Does it support every block?**
+No. It renders a bounded set of core blocks and reports everything else in **View coverage**. Forms, queries, embeds, synced blocks and arbitrary HTML are not executed. See [scope and limitations](docs/user-guide.md#scope-and-limitations).
+
+**Why is my custom block missing?**
+Registration is not approval. A custom block appears only after trusted PHP approves it through the `block_almanac_specimen_providers` filter with a `validate_attributes` callback. If it is approved but still absent, check the coverage report: `needs-fixture` means there is no usable sample (add `attributes` or a JavaScript `example`), and a rejected descendant rejects the whole specimen. See [developer providers](docs/developer-guide.md#developer-providers-and-block-governance).
+
+**How do I add a custom block?**
+Add a provider from your own plugin or MU-plugin, keyed by the exact block name:
+
+```php
+add_filter( 'block_almanac_specimen_providers', static function ( $providers ) {
+	$providers['my-plugin/badge'] = array(
+		'type'                => 'native',
+		'attributes'          => array( 'label' => 'Design system specimen' ),
+		'validate_attributes' => static fn( $attributes ) => is_string( $attributes['label'] ?? null ),
+	);
+	return $providers;
+} );
+```
+
+The validator must return exactly `true`. Approval is a trust decision, not a sandbox, so audit what the block's callback can read.
+
+**Can I exclude a block everywhere?**
+Yes. Return `false` from `block_almanac_block_enabled( $enabled, $block_name, $context )`. It applies to core and custom blocks, including descendants and already-saved specimens. The context's `phase` is `editor` or `render`.
+
+**Does it work with ACF?**
+Optionally, and only for inline-data **ACF Blocks v3** (`type => 'acf'`). ACF v2 blocks and `usePostMeta` are not supported, and ACF is never required.
+
+**How do I include patterns?**
+Opt in exact registered pattern names with the `block_almanac_patterns` filter (up to twenty, unsynced only). Theme patterns are not included automatically. If coverage reports `pattern-catalog-unavailable`, open the editor's Patterns tab and refresh. See [opted-in patterns](docs/developer-guide.md#opted-in-registered-patterns).
+
+**Will it match my theme?**
+Examples use native WordPress rendering and the active theme's styles, with no CSS isolation. Wrapping depends on the width of the containing page and template, so it is not pixel-identical in every theme.
+
+**Will a plugin, theme or block update change my saved page?**
+No. Nothing refreshes or publishes on its own. Choose **Refresh showcase**, review the diff, **Apply**, then save or update the page. Live tokens follow the site's current settings without a refresh.
+
+**Is it safe on a public page?**
+The saved examples are validated and sanitized before rendering and fail closed when a block is unregistered, unapproved or excluded. Editor availability is authoring policy, not per-viewer authorization, so use private visibility for anything you would not publish.
+
+**What happens if I deactivate it?**
+The saved catalog data stays in the page, but the reference does not render until you reactivate the plugin.
+
+**Can I clone the repository and activate it?**
+Not directly. A source checkout needs `pnpm build` first, and generated files are not hand-edited. Use the packaged ZIP, or see [development and packaging](docs/developer-guide.md#development).
+
 ## Documentation
 
 - [User guide](docs/user-guide.md): refresh and coverage, frontend navigation, visibility and limitations.

@@ -65,6 +65,18 @@ Yes, through developer opt-in using the block_almanac_patterns filter. It suppor
 
 Developers can use block_almanac_specimen_providers to supply samples and mandatory attribute validators. Native static/dynamic blocks and inline-data ACF Blocks v3 providers share the same rendering checks. ACF v2 and ACF post-meta specimens are not supported. ACF is not required for the core-block reference.
 
+= Why is my custom block missing from the reference? =
+
+Registration is not approval. Approve the block with a provider through block_almanac_specimen_providers, including a validate_attributes callback that returns exactly true. In the coverage report, needs-fixture means there is no usable sample and provider-unavailable means the block type is not supported, such as an ACF v2 block. A rejected descendant rejects the whole specimen.
+
+= How do I exclude a block everywhere? =
+
+Return false from the block_almanac_block_enabled filter. It applies to core and custom blocks, including descendants and already-saved specimens, and its context says whether the phase is editor or render.
+
+= Will it match my theme's styling? =
+
+Examples use native rendering and the active theme's styles, with no CSS isolation. Wrapping depends on the width of the containing page and template, so it is not pixel-identical in every theme.
+
 = What happens if I deactivate the plugin? =
 
 The saved catalog data stays in the page. Its managed reference does not render while Block Almanac is inactive. Reactivate the plugin to render the saved reference again, subject to current block availability and validation.
