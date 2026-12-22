@@ -74,6 +74,8 @@ If a proposed pattern reports `pattern-catalog-unavailable`, **Open Patterns** d
 
 The declared floor is WordPress 6.8 and PHP 8.1. A recorded smoke check on WordPress 6.8 / PHP 8.1.34 with Ollie covered insertion, generation/review/cancel/apply/save/reload, frontend examples/tokens/media, private access and the then-current integration suite. It included existing site-owned native/ACF v3 fixtures; those fixtures are not bundled with the plugin. This is historical bounded evidence, not a fresh test of every subsequent change.
 
+Version 1.0.1 was rechecked on WordPress 7.2, 7.1.5, 7.0.9 and 6.9.12 (PHP 8.4.28) on one site: the integration assertions passed, the block registered, generate, review, cancel and apply worked in the editor, and a saved catalog rendered on the frontend with no PHP errors from the plugin. The number of generated examples differs between releases because each release registers a different set of core blocks. The 6.8 floor was not rechecked in that round.
+
 Additional recorded checks used later WordPress/PHP setups with Noma, Ollie and Makani, including selected native static/dynamic blocks, one ACF v3 child composition and one registered CTA pattern. They do not establish generic third-party, pattern or ACF compatibility. A complete WordPress/PHP/theme/browser matrix has not been established. Use a maintained PHP release for deployment; a minimum is not a recommendation to use an unsupported runtime.
 
 ## Branding and licensing

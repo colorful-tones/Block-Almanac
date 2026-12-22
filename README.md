@@ -106,7 +106,7 @@ Not directly. A source checkout needs `pnpm build` first, and generated files ar
 - [Contributing](CONTRIBUTING.md): reporting issues, suggesting improvements and sending pull requests (repository only).
 - [Changelog and directory readme](readme.txt).
 
-Recorded smoke testing covers WordPress 6.8 / PHP 8.1.34, alongside later WordPress/PHP setups. This is bounded evidence, not a complete theme/plugin/browser compatibility matrix. See the [compatibility notes](docs/user-guide.md#compatibility).
+Recorded smoke testing covers WordPress 7.2, 7.1.5, 7.0.9 and 6.9.12 on PHP 8.4, plus an earlier check at the 6.8 / PHP 8.1.34 floor. This is bounded evidence, not a complete theme/plugin/browser compatibility matrix. See the [compatibility notes](docs/user-guide.md#compatibility).
 
 ## Feedback and support
 
