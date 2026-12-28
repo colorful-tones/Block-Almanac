@@ -1,6 +1,6 @@
 # WordPress.org directory artwork
 
-These files are directory assets, not plugin runtime assets. After plugin approval, copy the image files directly into the **top-level SVN `assets/` directory**, alongside `trunk/` and `tags/`. Do not copy this README or the directory itself into `trunk/`.
+These files are directory assets, not plugin runtime assets. Copy the image files directly into the **top-level SVN `assets/` directory**, alongside `trunk/` and `tags/`. Do not copy this README or the directory itself into `trunk/`.
 
 - `banner-772x250.png` and `banner-1544x500.png`: the user-selected **Cobalt field** banner, Typesetter with Allo identity. Both are resized from the final 3088 × 1000 Paper export, without changing the design.
 - `icon.svg`, `icon-128x128.png`, `icon-256x256.png`: previously prepared Typesetter monogram assets.

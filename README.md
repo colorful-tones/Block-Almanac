@@ -8,11 +8,9 @@ Block Almanac brings supported block examples, registered styles and live theme 
 
 ## Install
 
-**[Download Block Almanac 1.0.1](https://github.com/colorful-tones/Block-Almanac/releases/download/1.0.1/block-almanac-1.0.1.zip)** · [All releases](https://github.com/colorful-tones/Block-Almanac/releases)
+**[Get Block Almanac from WordPress.org](https://wordpress.org/plugins/block-almanac/)**, or go to **Plugins → Add New Plugin** in WordPress and search for "Block Almanac".
 
-Use the packaged `block-almanac-1.0.1.zip`, not GitHub's automatic **Source code** archives.
-
-Upload a complete plugin ZIP through **Plugins → Add New Plugin → Upload Plugin**, then activate it. A source checkout needs a build first; see [development and packaging](docs/developer-guide.md#development).
+Packaged ZIPs are also on the [GitHub releases page](https://github.com/colorful-tones/Block-Almanac/releases). Use the `block-almanac-X.Y.Z.zip` file, not GitHub's automatic **Source code** archives. A source checkout needs a build first; see [development and packaging](docs/developer-guide.md#development).
 
 You do not need ACF, Node or Composer to use the packaged plugin. ACF and custom-block integrations are optional.
 
@@ -102,17 +100,15 @@ Not directly. A source checkout needs `pnpm build` first, and generated files ar
 - [Developer guide](docs/developer-guide.md): custom providers, ACF boundaries, block governance, opted-in patterns, development and packaging.
 - Runtime JavaScript is generated from strict TypeScript sources; the developer guide covers type checking and reproducible WordPress-script builds. Packaged installations need no Node tooling.
 - [Manual verification checklist](tests/README.md): focused checks for contributors (repository only).
-- [Release ceremony](docs/releasing.md): candidate CI, explicit approval gates and future WordPress.org publication (repository only).
+- [Release ceremony](docs/releasing.md): candidate CI, explicit approval gates and WordPress.org publication (repository only).
 - [Contributing](CONTRIBUTING.md): reporting issues, suggesting improvements and sending pull requests (repository only).
-- [Changelog and directory readme](readme.txt).
+- [Changelog](CHANGELOG.md) (repository only) and [directory readme](readme.txt).
 
 Recorded smoke testing covers WordPress 7.2, 7.1.5, 7.0.9 and 6.9.12 on PHP 8.4, plus an earlier check at the 6.8 / PHP 8.1.34 floor. This is bounded evidence, not a complete theme/plugin/browser compatibility matrix. See the [compatibility notes](docs/user-guide.md#compatibility).
 
 ## Feedback and support
 
-For the current community test, report problems through [GitHub issues](https://github.com/colorful-tones/Block-Almanac/issues) or to the person who supplied the ZIP. Include your WordPress/PHP versions, theme, steps to reproduce and what you expected. Keep private data out of screenshots and reports.
-
-Once the plugin is listed on WordPress.org, its plugin support forum will be the public support destination. This repository is not evidence of directory approval, and there is no listing claimed here yet.
+Ask questions in the [WordPress.org support forum](https://wordpress.org/support/plugin/block-almanac/). Report bugs there or through [GitHub issues](https://github.com/colorful-tones/Block-Almanac/issues). Include your WordPress/PHP versions, theme, steps to reproduce and what you expected. Keep private data out of screenshots and reports.
 
 ## License
 
